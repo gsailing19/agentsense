@@ -2,6 +2,12 @@
 
 > AgentSense 的开发活动日志，按日期倒序记录。每次对代码、配置、文档的实质改动记一条。
 
+## [2026-12-06] v0.2.1 全自动 CI 通用二进制公证发版、`agentsense.net` 官网上线与对外发布素材齐备
+
+- **GitHub Actions `v0.2.1` 云端首跑全绿（Run `47647967547`）**：补齐根 `pnpm install --frozen-lockfile`、`check_contract.sh` 非交互 `npx --yes tsx`、`sign-and-notarize.sh` 防 SIGPIPE 校验及 `latest.json` 三架构（`darwin-universal` / `darwin-aarch64` / `darwin-x86_64`）映射；推 `v0.2.1` tag 后 15m45s 一次性跑通全量质量门禁、68 项单测、Apple Developer ID Universal（Apple Silicon + Intel）签名、Apple 公证、装订票据与 `codesign` / `stapler` / `spctl` 验真，自动发布 5 件套产物（`AgentSense_v0.2.1_universal.dmg` 13.3 MB、`AgentSense.app.tar.gz` + `.sig`、`latest.json`、`SHA256SUMS.txt`）。
+- **中英文 README 与更新日志同步公证信息**：更新 [README.md](README.md)、[README_zh.md](README_zh.md)（新增 `Apple Notarized` / `Apple 已公证` 徽章并移除旧 ad-hoc 右键打开提示）与 [CHANGELOG.md](CHANGELOG.md)（`0.2.1`）。
+- **`agentsense.net` 官网落地页与 Social Preview 上线**：新增零依赖双语暖调编辑部落地页 [site/index.html](site/index.html)（含 `light-dark()` 浅深双模、实时可交互 Token 减负演示条、10 Agent 清单、12 条规则与隐私架构，经桌面 1440px 与移动端 390px 实渲截图验收零溢出），通过 Cloudflare Pages 发布并绑定自定义域名 `agentsense.net` 与 `www.agentsense.net`（完整保留原 Email Routing MX/TXT 记录）；新增 1280×640 暖调编辑部封面 [images/social-preview.png](images/social-preview.png)（左右 SSOT 口径对齐 `18.7%`）。
+
 ## [2026-12-06] Apple Developer ID 签名、macOS 公证闭环与 v0.2.0 正式公证版替换发布
 
 - **Developer ID 证书与云端防丢失备份**：在 Team `75MYQUUV4H` 下通过 CSR 签发 `Developer ID Application: Hang Ge (75MYQUUV4H)`（G2 Sub-CA，ID `67N8XQU799`，有效期至 `2028-01-05`），导出含 Apple Developer ID G2 中间证书链的 macOS 兼容 PKCS#12 导入本机钥匙串，并将加密 `.p12`、`.cer`、`.csr` 备份至私有 Google Drive（仅本人 `owner` 权限，密码隔离保管）。

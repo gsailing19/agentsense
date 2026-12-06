@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>AgentSense — Local Checkup &amp; Subtraction Advisor for AI Agents</title>
+  <meta name="description" content="Offline pure-Rust macOS desktop app that audits Antigravity, Claude Code, Codex CLI, and Grok Build for context token bloat, duplicate skills, official upgrades, and stray secrets." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://agentsense.net/" />
+  <meta property="og:title" content="AgentSense — Subtract the bloat from your AI agents" />
+  <meta property="og:description" content="Offline pure-Rust macOS checkup for Antigravity, Claude Code, Codex CLI, and Grok Build. Apple Developer ID notarized and MIT open source." />
+  <meta property="og:image" content="https://agentsense.net/assets/social-preview.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AgentSense — Subtract the bloat from your AI agents" />
+  <meta name="twitter:description" content="Offline pure-Rust macOS checkup for Antigravity, Claude Code, Codex CLI, and Grok Build." />
+  <meta name="twitter:image" content="https://agentsense.net/assets/social-preview.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --paper-light: #FAF8F4;
+      --paper-dark: #161513;
+      --surface-light: #F2EFE7;
+      --surface-dark: #1F1D1A;
+      --card-light: #FFFFFF;
+      --card-dark: #23211E;
+      --ink-1-light: #1A1918;
+      --ink-1-dark: #F3EFE8;
+      --ink-2-light: #57534C;
+      --ink-2-dark: #B6AFA5;
+      --line-light: #E5E0D5;
+      --line-dark: rgba(243, 239, 232, 0.12);
+      --line-strong-light: #D4CCC0;
+      --line-strong-dark: rgba(243, 239, 232, 0.22);
+      --terra-light: #C85F3B;
+      --terra-dark: #E5825E;
+      --sage-light: #2D6A4F;
+      --sage-dark: #57C492;
+      --crimson-light: #B4372A;
+      --crimson-dark: #F07569;
+      --amber-light: #9A5B13;
+      --amber-dark: #E9A94E;
+      --cta-bg-light: #1A1918;
+      --cta-bg-dark: #F3EFE8;
+      --cta-fg-light: #FAF8F4;
+      --cta-fg-dark: #161513;
+
+      --paper: var(--paper-light);
+      --surface: var(--surface-light);
+      --card: var(--card-light);
+      --ink-1: var(--ink-1-light);
+      --ink-2: var(--ink-2-light);
+      --line: var(--line-light);
+      --line-strong: var(--line-strong-light);
+      --terra: var(--terra-light);
+      --sage: var(--sage-light);
+      --crimson: var(--crimson-light);
+      --amber: var(--amber-light);
+      --cta-bg: var(--cta-bg-light);
+      --cta-fg: var(--cta-fg-light);
+
+      --font-serif: "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+      --text-heading: clamp(1.75rem, 2.6vw, 2.25rem);
+      --text-body: 1.0625rem;
+      --text-sm: 0.9375rem;
+
+      --max-w: 1120px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: var(--paper-dark);
+        --surface: var(--surface-dark);
+        --card: var(--card-dark);
+        --ink-1: var(--ink-1-dark);
+        --ink-2: var(--ink-2-dark);
+        --line: var(--line-dark);
+        --line-strong: var(--line-strong-dark);
+        --terra: var(--terra-dark);
+        --sage: var(--sage-dark);
+        --crimson: var(--crimson-dark);
+        --amber: var(--amber-dark);
+        --cta-bg: var(--cta-bg-dark);
+        --cta-fg: var(--cta-fg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --paper: light-dark(var(--paper-light), var(--paper-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --card: light-dark(var(--card-light), var(--card-dark));
+        --ink-1: light-dark(var(--ink-1-light), var(--ink-1-dark));
+        --ink-2: light-dark(var(--ink-2-light), var(--ink-2-dark));
+        --line: light-dark(var(--line-light), var(--line-dark));
+        --line-strong: light-dark(var(--line-strong-light), var(--line-strong-dark));
+        --terra: light-dark(var(--terra-light), var(--terra-dark));
+        --sage: light-dark(var(--sage-light), var(--sage-dark));
+        --crimson: light-dark(var(--crimson-light), var(--crimson-dark));
+        --amber: light-dark(var(--amber-light), var(--amber-dark));
+        --cta-bg: light-dark(var(--cta-bg-light), var(--cta-bg-dark));
+        --cta-fg: light-dark(var(--cta-fg-light), var(--cta-fg-dark));
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      accent-color: var(--terra);
+      background: var(--paper);
+      color: var(--ink-1);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--paper);
+      color: var(--ink-1);
+      font-size: var(--text-body);
+      line-height: 1.62;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--terra);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--paper) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 180ms var(--ease-out);
+    }
+    .site-header.scrolled {
+      border-bottom-color: var(--line);
+    }
+    .header-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-family: var(--font-serif);
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: var(--text-sm);
+      color: var(--ink-2);
+    }
+    .nav-links a {
+      transition: color 160ms var(--ease-out);
+      white-space: nowrap;
+    }
+    .nav-links a:hover { color: var(--ink-1); }
+
+    .seg-control {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--card);
+      color: var(--ink-1);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Hero */
+    .hero {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.15rem, 5.2vw, 4.15rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      max-width: 19ch;
+      margin: 0 auto 20px;
+    }
+    .hero-sub {
+      font-size: var(--text-body);
+      color: var(--ink-2);
+      max-width: 54ch;
+      margin: 0 auto 30px;
+    }
+    .cta-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--cta-bg);
+      color: var(--cta-fg);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 13px 26px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+    }
+    .cta-primary:hover { transform: translateY(-1px); opacity: 0.92; }
+    .cta-note {
+      margin-top: 14px;
+      font-size: var(--text-sm);
+      color: var(--ink-2);
+    }
+
+    /* Product Stage */
+    .stage-wrap {
+      margin-top: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .stage-tabs {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      gap: 4px;
+    }
+    .stage-tab {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+    .stage-tab[aria-selected="true"] {
+      background: var(--card);
+      color: var(--ink-1);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .stage-frame {
+      width: 100%;
+      max-width: 1020px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: var(--card);
+      box-shadow:
+        0 30px 70px -24px rgba(26, 25, 24, 0.24),
+        0 8px 20px -8px rgba(26, 25, 24, 0.10);
+    }
+    .stage-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Sections */
+    .section {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 84px 24px;
+      border-top: 1px solid var(--line);
+    }
+    .section h2 {
+      font-family: var(--font-serif);
+      font-size: var(--text-heading);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .section-intro {
+      color: var(--ink-2);
+      max-width: 60ch;
+      margin-bottom: 40px;
+    }
+
+    /* Interactive Subtraction Demo + 10 Agents */
+    .split-editorial {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 56px;
+      align-items: start;
+    }
+    .demo-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 28px;
+    }
+    .demo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .demo-title {
+      font-weight: 600;
+      font-size: var(--text-body);
+    }
+    .score-readout {
+      font-family: var(--font-serif);
+      font-size: 1.625rem;
+      font-weight: 700;
+      color: var(--sage);
+    }
+    .token-bar {
+      height: 22px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .bar-seg {
+      height: 100%;
+      transition: width 240ms var(--ease-out);
+    }
+    .bar-core { background: var(--ink-1); }
+    .bar-mcp  { background: var(--ink-2); }
+    .bar-clutter {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--terra),
+        var(--terra) 6px,
+        color-mix(in srgb, var(--terra) 55%, var(--paper)) 6px,
+        color-mix(in srgb, var(--terra) 55%, var(--paper)) 12px
+      );
+    }
+    .demo-stats {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: var(--text-sm);
+      color: var(--ink-2);
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .demo-stats strong { color: var(--ink-1); }
+    .demo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+    .demo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .demo-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .demo-item label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .demo-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .demo-item-title {
+      display: block;
+      font-weight: 600;
+      font-size: var(--text-sm);
+    }
+    .demo-item-desc {
+      display: block;
+      font-size: var(--text-sm);
+      color: var(--ink-2);
+    }
+    .demo-item-cost {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--terra);
+      white-space: nowrap;
+    }
+    .demo-item.trimmed .demo-item-title {
+      text-decoration: line-through;
+      color: var(--ink-2);
+    }
+    .demo-item.trimmed .demo-item-cost {
+      color: var(--sage);
+    }
+
+    /* Supported Agents List */
+    .agents-list {
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+    .agents-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: var(--text-body);
+    }
+    .agent-name { font-weight: 600; }
+    .agent-path {
+      font-size: var(--text-sm);
+      color: var(--ink-2);
+      text-align: right;
+    }
+
+    /* 12 Rules Editorial Table */
+    .rules-list {
+      border-top: 1px solid var(--line-strong);
+    }
+    .rule-row {
+      display: grid;
+      grid-template-columns: 160px 140px 1fr;
+      gap: 24px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: baseline;
+    }
+    .rule-group {
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+    .rule-group.sec { color: var(--crimson); }
+    .rule-group.upg { color: var(--amber); }
+    .rule-group.red { color: var(--terra); }
+    .rule-group.tok { color: var(--ink-1); }
+    .rule-group.hlt { color: var(--sage); }
+    .rule-codes {
+      font-size: var(--text-sm);
+      color: var(--ink-2);
+    }
+    .rule-desc {
+      color: var(--ink-2);
+      max-width: 62ch;
+    }
+
+    /* Privacy Columns */
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 36px 56px;
+    }
+    .privacy-item {
+      padding-top: 20px;
+      border-top: 1px solid var(--line-strong);
+    }
+    .privacy-item h3 {
+      font-size: var(--text-body);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .privacy-item p {
+      color: var(--ink-2);
+      max-width: 50ch;
+    }
+
+    /* Footer CTA */
+    .closing {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 88px 24px 64px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+    .closing h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .closing p {
+      color: var(--ink-2);
+      max-width: 52ch;
+      margin: 0 auto 28px;
+    }
+
+    .site-footer {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: var(--text-sm);
+      color: var(--ink-2);
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+    .footer-links a:hover { color: var(--ink-1); }
+
+    @media (max-width: 860px) {
+      .nav-links .nav-anchor { display: none; }
+      .header-inner { padding: 14px 16px; gap: 12px; }
+      .brand { font-size: 1.15rem; gap: 8px; }
+      .nav-links { gap: 14px; }
+      .hero { padding: 36px 16px 56px; }
+      .hero h1 { font-size: clamp(2rem, 8.5vw, 2.75rem); max-width: 100%; }
+      .section { padding: 56px 16px; }
+      .closing { padding: 64px 16px 48px; }
+      .site-footer { padding: 24px 16px 40px; }
+      .split-editorial { grid-template-columns: 1fr; gap: 36px; }
+      .rule-row { grid-template-columns: 1fr; gap: 6px; }
+      .privacy-grid { grid-template-columns: 1fr; gap: 28px; }
+      .stage-tabs { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+      .stage-tab { padding: 7px 6px; font-size: 0.8125rem; }
+      .demo-panel { padding: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .bar-seg, .cta-primary, .site-header, .seg-btn, .stage-tab { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <svg width="28" height="28" viewBox="0 0 100 100" aria-hidden="true">
+          <rect x="2" y="2" width="96" height="96" rx="22" fill="#1A1918" stroke="rgba(243,239,232,0.22)" stroke-width="3"/>
+          <path d="M 50 6 L 88 92 L 73 92 L 50 20 Z" fill="#FAF8F4"/>
+          <path d="M 50 6 L 12 92 L 27 92 L 50 20 Z" fill="#D6CFC2"/>
+          <circle cx="50" cy="46" r="13" fill="none" stroke="#C85F3B" stroke-width="3.6"/>
+          <circle cx="50" cy="46" r="4.5" fill="#FAF8F4"/>
+        </svg>
+        <span>AgentSense</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-anchor" href="#subtraction" data-i18n="nav_sub">Subtraction</a>
+        <a class="nav-anchor" href="#rules" data-i18n="nav_rules">Rules</a>
+        <a class="nav-anchor" href="#privacy" data-i18n="nav_privacy">Privacy</a>
+        <a href="https://github.com/gsailing19/agentsense" target="_blank" rel="noopener">GitHub</a>
+        <div class="seg-control" role="group" aria-label="Language">
+          <button type="button" class="seg-btn" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="seg-btn" data-lang="zh" aria-pressed="false">中文</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <h1 data-i18n="hero_title">Subtract the bloat from your AI agents.</h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        Run a fast offline checkup across Antigravity, Claude Code, Codex CLI, and Grok Build. Catch token bloat, outdated copies, and stray secrets in seconds.
+      </p>
+      <a class="cta-primary" href="https://github.com/gsailing19/agentsense/releases/latest" data-i18n="cta_download">
+        Download for macOS
+      </a>
+      <p class="cta-note" data-i18n="hero_note">
+        Apple Developer ID signed and notarized. Pure Rust, macOS 12+, MIT open source.
+      </p>
+
+      <div class="stage-wrap">
+        <div class="stage-tabs" role="tablist" aria-label="App screenshots">
+          <button type="button" class="stage-tab" role="tab" data-view="overview" aria-selected="true" data-i18n="tab_overview">Checkup Overview</button>
+          <button type="button" class="stage-tab" role="tab" data-view="bills" aria-selected="false" data-i18n="tab_bills">Token Bills</button>
+          <button type="button" class="stage-tab" role="tab" data-view="preferences" aria-selected="false" data-i18n="tab_prefs">BYOK &amp; Privacy</button>
+        </div>
+        <div class="stage-frame">
+          <img
+            id="stage-img"
+            src="/assets/screenshot-overview-light-en.png"
+            alt="AgentSense desktop interface showing local multi-agent checkup and context token breakdown"
+            width="2200"
+            height="1500"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="subtraction">
+      <div class="split-editorial">
+        <div>
+          <h2 data-i18n="sub_h2">See what taxes every turn</h2>
+          <p class="section-intro" data-i18n="sub_intro">
+            Every always-on instruction file, duplicate skill, and extra MCP server quietly consumes context before you type a word. Toggle the findings below to see how reversible quarantine trims your budget.
+          </p>
+
+          <div class="demo-panel">
+            <div class="demo-header">
+              <span class="demo-title" data-i18n="demo_title">Always-on context budget</span>
+              <span class="score-readout tabular" id="demo-score">68 / 100</span>
+            </div>
+
+            <div class="token-bar" aria-hidden="true">
+              <div class="bar-seg bar-core" id="bar-core" style="width: 52%;"></div>
+              <div class="bar-seg bar-mcp" id="bar-mcp" style="width: 24%;"></div>
+              <div class="bar-seg bar-clutter" id="bar-clutter" style="width: 24%;"></div>
+            </div>
+
+            <div class="demo-stats tabular">
+              <span><strong id="demo-total">21,090</strong> <span data-i18n="demo_per_turn">tokens / turn</span></span>
+              <span><strong id="demo-saved">0</strong> <span data-i18n="demo_saved">tokens reclaimed</span></span>
+            </div>
+
+            <ul class="demo-list">
+              <li class="demo-item" data-cost="2280" data-score="10">
+                <label>
+                  <input type="checkbox" class="trim-check" />
+                  <span>
+                    <span class="demo-item-title" data-i18n="item1_t">Replace 9 loose Cloudflare skills with 1 official plugin</span>
+                    <span class="demo-item-desc" data-i18n="item1_d">Quarantines outdated community copies while keeping official plugins intact.</span>
+                  </span>
+                </label>
+                <span class="demo-item-cost tabular">-2,280 tok</span>
+              </li>
+              <li class="demo-item" data-cost="1640" data-score="9">
+                <label>
+                  <input type="checkbox" class="trim-check" />
+                  <span>
+                    <span class="demo-item-title" data-i18n="item2_t">Remove identical cross-agent skill duplicates</span>
+                    <span class="demo-item-desc" data-i18n="item2_d">Matched by SHA-256 content hash across Claude Code and Codex directories.</span>
+                  </span>
+                </label>
+                <span class="demo-item-cost tabular">-1,640 tok</span>
+              </li>
+              <li class="demo-item" data-cost="1120" data-score="7">
+                <label>
+                  <input type="checkbox" class="trim-check" />
+                  <span>
+                    <span class="demo-item-title" data-i18n="item3_t">Trim oversized 18 KB instruction file</span>
+                    <span class="demo-item-desc" data-i18n="item3_d">Flags heavy always-on prompts and broken skill symlinks in plain language.</span>
+                  </span>
+                </label>
+                <span class="demo-item-cost tabular">-1,120 tok</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <h2 data-i18n="agents_h2">One checkup across ten agent layouts</h2>
+          <p class="section-intro" data-i18n="agents_intro">
+            Declarative Rust discovery reads your local skills, rules, and MCP configs in under half a second without installing a runtime.
+          </p>
+          <ul class="agents-list">
+            <li><span class="agent-name">Antigravity</span><span class="agent-path">~/.gemini/config/</span></li>
+            <li><span class="agent-name">Claude Code</span><span class="agent-path">~/.claude/ &amp; ~/.claude.json</span></li>
+            <li><span class="agent-name">Codex CLI</span><span class="agent-path">~/.codex/</span></li>
+            <li><span class="agent-name">Grok Build</span><span class="agent-path">~/.grok/ or $GROK_HOME</span></li>
+            <li><span class="agent-name">Cursor</span><span class="agent-path">~/.cursor/</span></li>
+            <li><span class="agent-name">Windsurf</span><span class="agent-path">~/.codeium/windsurf/</span></li>
+            <li><span class="agent-name">OpenCode</span><span class="agent-path">~/.config/opencode/</span></li>
+            <li><span class="agent-name">Gemini CLI</span><span class="agent-path">~/.gemini/settings.json</span></li>
+            <li><span class="agent-name">DeepSeek Harness</span><span class="agent-path">~/.dsh/ or $DSH_HOME</span></li>
+            <li><span class="agent-name" data-i18n="agent_shared">Shared .agents Skills</span><span class="agent-path">~/.agents/skills/</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="rules">
+      <h2 data-i18n="rules_h2">Twelve offline rules, zero jargon</h2>
+      <p class="section-intro" data-i18n="rules_intro">
+        Every finding explains what was detected, why it matters, and exactly how many tokens you save. All views share one aggregated source of truth.
+      </p>
+
+      <div class="rules-list">
+        <div class="rule-row">
+          <div class="rule-group sec" data-i18n="r_sec_g">Security</div>
+          <div class="rule-codes tabular">SEC-01 to SEC-04</div>
+          <div class="rule-desc" data-i18n="r_sec_d">Catches plaintext API keys (auto-redacted to xxxx***), remote curl pipe execution, destructive shell patterns, and unpinned npx or uvx MCP servers.</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-group upg" data-i18n="r_upg_g">Official Upgrades</div>
+          <div class="rule-codes tabular">UPG-01 to UPG-02</div>
+          <div class="rule-desc" data-i18n="r_upg_d">Maps loose community skills against the open-source curated registry to highlight official Anthropic, Cloudflare, and Google plugins with same-agent scoping.</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-group red" data-i18n="r_red_g">Redundancy</div>
+          <div class="rule-codes tabular">RED-01 to RED-02</div>
+          <div class="rule-desc" data-i18n="r_red_d">Detects exact SHA-256 duplicates and conflicting same-name skills across directories without double-counting savings.</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-group tok" data-i18n="r_tok_g">Token Bloat</div>
+          <div class="rule-codes tabular">TOK-01 to TOK-02</div>
+          <div class="rule-desc" data-i18n="r_tok_d">Measures always-on AGENTS.md, CLAUDE.md, and GEMINI.md instruction files plus oversized SKILL.md bodies over 12 KB.</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-group hlt" data-i18n="r_hlt_g">Health</div>
+          <div class="rule-codes tabular">HLT-01 to HLT-02</div>
+          <div class="rule-desc" data-i18n="r_hlt_d">Finds broken skill symlinks and incomplete skill folders missing a valid SKILL.md entry file.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="privacy">
+      <h2 data-i18n="priv_h2">Built to stay on your machine</h2>
+      <p class="section-intro" data-i18n="priv_intro">
+        AgentSense is a 6.7 MB pure-Rust Tauri 2 desktop app with no background daemon, no Python sidecar, and no silent telemetry.
+      </p>
+
+      <div class="privacy-grid">
+        <div class="privacy-item">
+          <h3 data-i18n="p1_t">Offline by default</h3>
+          <p data-i18n="p1_d">Local discovery and all 12 static audit rules run completely offline on your Mac without opening a single network connection.</p>
+        </div>
+        <div class="privacy-item">
+          <h3 data-i18n="p2_t">Keys live only in macOS Keychain</h3>
+          <p data-i18n="p2_d">Optional BYOK reviews connect xAI Grok, Gemini, DeepSeek, OpenAI, Anthropic, or local Ollama. API keys stay strictly inside macOS Keychain, never SQLite or logs.</p>
+        </div>
+        <div class="privacy-item">
+          <h3 data-i18n="p3_t">Inspect the redacted payload first</h3>
+          <p data-i18n="p3_d">Before sending any optional BYOK review, preview the exact JSON request. Usernames, home paths, and detected secrets are stripped automatically.</p>
+        </div>
+        <div class="privacy-item">
+          <h3 data-i18n="p4_t">Reversible quarantine, never raw delete</h3>
+          <p data-i18n="p4_d">Disabled skills move atomically into ~/.agentsense/quarantine/ with symlinks preserved and one-click restore, while host-managed plugins stay protected.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <h2 data-i18n="close_h2">Keep the skills you use. Quarantine the rest.</h2>
+      <p data-i18n="close_p">
+        Download the Apple-notarized macOS Universal DMG or inspect every line of Rust and TypeScript on GitHub.
+      </p>
+      <a class="cta-primary" href="https://github.com/gsailing19/agentsense/releases/latest" data-i18n="cta_download">
+        Download for macOS
+      </a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>AgentSense · MIT License · macOS 12+</span>
+    <div class="footer-links">
+      <a href="https://github.com/gsailing19/agentsense" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/gsailing19/agentsense/releases" target="_blank" rel="noopener" data-i18n="foot_rel">Releases</a>
+      <a href="https://github.com/gsailing19/agentsense/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="foot_log">Changelog</a>
+    </div>
+  </footer>
+
+  <script>
+    const copy = {
+      en: {
+        nav_sub: "Subtraction",
+        nav_rules: "Rules",
+        nav_privacy: "Privacy",
+        hero_title: "Subtract the bloat from your AI agents.",
+        hero_sub: "Run a fast offline checkup across Antigravity, Claude Code, Codex CLI, and Grok Build. Catch token bloat, outdated copies, and stray secrets in seconds.",
+        cta_download: "Download for macOS",
+        hero_note: "Apple Developer ID signed and notarized. Pure Rust, macOS 12+, MIT open source.",
+        tab_overview: "Checkup Overview",
+        tab_bills: "Token Bills",
+        tab_prefs: "BYOK & Privacy",
+        sub_h2: "See what taxes every turn",
+        sub_intro: "Every always-on instruction file, duplicate skill, and extra MCP server quietly consumes context before you type a word. Toggle the findings below to see how reversible quarantine trims your budget.",
+        demo_title: "Always-on context budget",
+        demo_per_turn: "tokens / turn",
+        demo_saved: "tokens reclaimed",
+        item1_t: "Replace 9 loose Cloudflare skills with 1 official plugin",
+        item1_d: "Quarantines outdated community copies while keeping official plugins intact.",
+        item2_t: "Remove identical cross-agent skill duplicates",
+        item2_d: "Matched by SHA-256 content hash across Claude Code and Codex directories.",
+        item3_t: "Trim oversized 18 KB instruction file",
+        item3_d: "Flags heavy always-on prompts and broken skill symlinks in plain language.",
+        agents_h2: "One checkup across ten agent layouts",
+        agents_intro: "Declarative Rust discovery reads your local skills, rules, and MCP configs in under half a second without installing a runtime.",
+        agent_shared: "Shared .agents Skills",
+        rules_h2: "Twelve offline rules, zero jargon",
+        rules_intro: "Every finding explains what was detected, why it matters, and exactly how many tokens you save. All views share one aggregated source of truth.",
+        r_sec_g: "Security",
+        r_sec_d: "Catches plaintext API keys (auto-redacted to xxxx***), remote curl pipe execution, destructive shell patterns, and unpinned npx or uvx MCP servers.",
+        r_upg_g: "Official Upgrades",
+        r_upg_d: "Maps loose community skills against the open-source curated registry to highlight official Anthropic, Cloudflare, and Google plugins with same-agent scoping.",
+        r_red_g: "Redundancy",
+        r_red_d: "Detects exact SHA-256 duplicates and conflicting same-name skills across directories without double-counting savings.",
+        r_tok_g: "Token Bloat",
+        r_tok_d: "Measures always-on AGENTS.md, CLAUDE.md, and GEMINI.md instruction files plus oversized SKILL.md bodies over 12 KB.",
+        r_hlt_g: "Health",
+        r_hlt_d: "Finds broken skill symlinks and incomplete skill folders missing a valid SKILL.md entry file.",
+        priv_h2: "Built to stay on your machine",
+        priv_intro: "AgentSense is a 6.7 MB pure-Rust Tauri 2 desktop app with no background daemon, no Python sidecar, and no silent telemetry.",
+        p1_t: "Offline by default",
+        p1_d: "Local discovery and all 12 static audit rules run completely offline on your Mac without opening a single network connection.",
+        p2_t: "Keys live only in macOS Keychain",
+        p2_d: "Optional BYOK reviews connect xAI Grok, Gemini, DeepSeek, OpenAI, Anthropic, or local Ollama. API keys stay strictly inside macOS Keychain, never SQLite or logs.",
+        p3_t: "Inspect the redacted payload first",
+        p3_d: "Before sending any optional BYOK review, preview the exact JSON request. Usernames, home paths, and detected secrets are stripped automatically.",
+        p4_t: "Reversible quarantine, never raw delete",
+        p4_d: "Disabled skills move atomically into ~/.agentsense/quarantine/ with symlinks preserved and one-click restore, while host-managed plugins stay protected.",
+        close_h2: "Keep the skills you use. Quarantine the rest.",
+        close_p: "Download the Apple-notarized macOS Universal DMG or inspect every line of Rust and TypeScript on GitHub.",
+        foot_rel: "Releases",
+        foot_log: "Changelog"
+      },
+      zh: {
+        nav_sub: "减负体检",
+        nav_rules: "体检规则",
+        nav_privacy: "隐私边界",
+        hero_title: "给你的多 AI Agent 做一次彻底减法。",
+        hero_sub: "纯 Rust 本地离线体检 Antigravity、Claude Code、Codex CLI 与 Grok Build，几百毫秒算清 Token 隐形税、官方升级与明文密钥风险。",
+        cta_download: "下载 macOS 版",
+        hero_note: "已通过 Apple Developer ID 签名与 Apple 公证。纯 Rust 零依赖，macOS 12+，MIT 开源。",
+        tab_overview: "体检概览",
+        tab_bills: "Token 账单",
+        tab_prefs: "BYOK 与隐私",
+        sub_h2: "看清每一轮对话的隐形税",
+        sub_intro: "每一份常驻规则文件、散装重复技能与多余 MCP 配置，都会在你开口前悄悄吃掉上下文预算。勾选下方处方，实时预览可逆隔离后的瘦身效果。",
+        demo_title: "每轮开场常驻上下文预算",
+        demo_per_turn: "tokens / 轮",
+        demo_saved: "已回收 tokens",
+        item1_t: "用 1 个官方插件替代 9 个散装 Cloudflare 技能",
+        item1_d: "把过期社区旧副本移入隔离区，同时完整保护宿主官方插件不被误动。",
+        item2_t: "清理跨 Agent 的完全重复拷贝",
+        item2_d: "按 SHA-256 内容哈希识别 Claude Code 与 Codex 目录中的重复技能。",
+        item3_t: "瘦身 18 KB 超重常驻规则文件",
+        item3_d: "用大白话标出过长的全局提示词与失效软链接，一眼看懂该留什么。",
+        agents_h2: "一次体检覆盖十类 Agent 目录",
+        agents_intro: "声明式纯 Rust 扫描器不到半秒完成全机盘点，无需 Python 环境，也不驻留后台守护进程。",
+        agent_shared: "共享 .agents 技能目录",
+        rules_h2: "十二条离线规则，不讲黑话",
+        rules_intro: "每条诊断直接说明查到了什么、为什么要处理、能省下多少 Token，全屏所有数字共享同一聚合口径。",
+        r_sec_g: "安全红线",
+        r_sec_d: "捕捉明文 API Key（自动脱敏为 xxxx***）、远端 curl 管道执行、高危删除命令以及未锁定版本的 npx / uvx MCP 配置。",
+        r_upg_g: "官方升级",
+        r_upg_d: "对照开源精选规则表识别已被 Anthropic、Cloudflare、Google 官方插件替代的散装技能，严格按同 Agent 作用域精准提示。",
+        r_red_g: "重复冗余",
+        r_red_d: "按 SHA-256 哈希找出完全相同的拷贝与跨目录同名冲突，单一归属绝不重复计费。",
+        r_tok_g: "Token 膨胀",
+        r_tok_d: "量化常驻加载的 AGENTS.md、CLAUDE.md、GEMINI.md 与超过 12 KB 的臃肿 SKILL.md 正文。",
+        r_hlt_g: "健康状态",
+        r_hlt_d: "排查指向不存在目标的失效软链接，以及缺少入口文件 SKILL.md 的残缺技能目录。",
+        priv_h2: "一切留在你的 Mac 本地",
+        priv_intro: "6.7 MB 纯 Rust Tauri 2 桌面应用，零 Python 边车，零遥测，不经允许绝不发出任何网络请求。",
+        p1_t: "默认 100% 离线运行",
+        p1_d: "本地目录发现与全部 12 条静态规则完全在离线环境执行，断网一样流畅体检。",
+        p2_t: "API Key 仅存 macOS Keychain",
+        p2_d: "可选 BYOK 复检直连 xAI Grok、Gemini、DeepSeek、OpenAI、Anthropic 或本地 Ollama；密钥严格托管在系统钥匙串，绝不落盘 SQLite。",
+        p3_t: "发前完整预览脱敏载荷",
+        p3_d: "发起任何可选 AI 复检前，可逐行核对发出的 JSON；本机用户名、绝对路径与疑似密钥自动剔除。",
+        p4_t: "可逆隔离，绝不直接硬删",
+        p4_d: "停用的技能原子移入 ~/.agentsense/quarantine/，完整保留软链接并支持随时一键还原。",
+        close_h2: "留下真正好用的技能，其余交给隔离区。",
+        close_p: "直接下载通过 Apple 公证的 macOS 通用版 DMG，或在 GitHub 审阅全部 Rust 与 TypeScript 源码。",
+        foot_rel: "版本下载",
+        foot_log: "更新日志"
+      }
+    };
+
+    let currentLang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+    const urlLang = new URLSearchParams(location.search).get("lang");
+    if (urlLang === "en" || urlLang === "zh") currentLang = urlLang;
+
+    let currentView = "overview";
+    const darkMql = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function updateStageImage() {
+      const img = document.getElementById("stage-img");
+      const suffix = currentLang === "en" ? "-en" : "";
+      if (currentView === "overview") {
+        const tone = darkMql.matches ? "dark" : "light";
+        img.src = `/assets/screenshot-overview-${tone}${suffix}.png`;
+      } else if (currentView === "bills") {
+        img.src = `/assets/screenshot-bills${suffix}.png`;
+      } else {
+        img.src = `/assets/screenshot-preferences${suffix}.png`;
+      }
+    }
+
+    function applyLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (copy[lang][key]) el.textContent = copy[lang][key];
+      });
+      document.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.lang === lang ? "true" : "false");
+      });
+      updateStageImage();
+    }
+
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+
+    document.querySelectorAll(".stage-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        currentView = tab.dataset.view;
+        document.querySelectorAll(".stage-tab").forEach((t) => {
+          t.setAttribute("aria-selected", t === tab ? "true" : "false");
+        });
+        updateStageImage();
+      });
+    });
+
+    darkMql.addEventListener("change", updateStageImage);
+
+    function updateDemo() {
+      const baseTotal = 21090;
+      const maxClutter = 5040;
+      let saved = 0;
+      let scoreGain = 0;
+      document.querySelectorAll(".demo-item").forEach((item) => {
+        const cb = item.querySelector(".trim-check");
+        const trimmed = cb.checked;
+        item.classList.toggle("trimmed", trimmed);
+        if (trimmed) {
+          saved += Number(item.dataset.cost);
+          scoreGain += Number(item.dataset.score);
+        }
+      });
+      const remaining = baseTotal - saved;
+      const clutterLeft = Math.max(0, maxClutter - saved);
+      const clutterPct = Math.round((clutterLeft / baseTotal) * 100);
+      const corePct = 52;
+      const mcpPct = 24;
+      document.getElementById("bar-core").style.width = `${corePct}%`;
+      document.getElementById("bar-mcp").style.width = `${mcpPct}%`;
+      document.getElementById("bar-clutter").style.width = `${clutterPct}%`;
+      document.getElementById("demo-total").textContent = remaining.toLocaleString("en-US");
+      document.getElementById("demo-saved").textContent = saved.toLocaleString("en-US");
+      document.getElementById("demo-score").textContent = `${68 + scoreGain} / 100`;
+    }
+
+    document.querySelectorAll(".trim-check").forEach((cb) => {
+      cb.addEventListener("change", updateDemo);
+    });
+
+    const header = document.getElementById("site-header");
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("scrolled", window.scrollY > 8);
+    }, { passive: true });
+
+    applyLang(currentLang);
+    updateDemo();
+  </script>
+</body>
+</html>
