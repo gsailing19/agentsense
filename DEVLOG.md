@@ -2,6 +2,16 @@
 
 > AgentSense 的开发活动日志，按日期倒序记录。每次对代码、配置、文档的实质改动记一条。
 
+## [2026-12-06] Apple Developer ID 签名、macOS 公证闭环与 v0.2.0 正式公证版替换发布
+
+- **Developer ID 证书与云端防丢失备份**：在 Team `75MYQUUV4H` 下通过 CSR 签发 `Developer ID Application: Hang Ge (75MYQUUV4H)`（G2 Sub-CA，ID `67N8XQU799`，有效期至 `2028-01-05`），导出含 Apple Developer ID G2 中间证书链的 macOS 兼容 PKCS#12 导入本机钥匙串，并将加密 `.p12`、`.cer`、`.csr` 备份至私有 Google Drive（仅本人 `owner` 权限，密码隔离保管）。
+- **签名与公证工程化升级**：
+  - [app/src-tauri/tauri.conf.json](app/src-tauri/tauri.conf.json)：将 `bundle.macOS.signingIdentity` 由硬编码 `"-"` 改为 `null`，自动响应 `APPLE_SIGNING_IDENTITY` 真证书签名；[scripts/build-app.sh](scripts/build-app.sh) 在未设置该变量时自动以 `--config` 降级回 ad-hoc `"-"`，保持开源贡献者零配置本地构建体验。
+  - [scripts/sign-and-notarize.sh](scripts/sign-and-notarize.sh)：升级支持 App Store Connect API Key（`.p8` + `APPLE_API_KEY` + `APPLE_API_ISSUER`）优先公证，保留传统 Apple ID 降级，新增 `status: Accepted` 强校验、重复公证跳过检测与 `codesign` / `stapler` / `spctl` 全项验真。
+  - [scripts/verify-app-bundle.sh](scripts/verify-app-bundle.sh)：修正 Mach-O 内嵌 entitlements 校验，新增 `codesign --verify --deep --strict` 与可选 `--require-notarized` 严格门禁。
+  - [.github/workflows/release.yml](.github/workflows/release.yml)：接入 `APPLE_API_KEY_P8` / `APPLE_API_KEY` / `APPLE_API_ISSUER` 全自动公证与装订流水线、`SHA256SUMS.txt` 生成及 `if: always()` 临时凭据清理。
+- **v0.2.0 公证验真与发布替换**：本机签出并公证 `AgentSense.app`（Notarization ID `6f9b6d9f-f507-422d-b202-777211383e28`）与 `AgentSense_0.2.0_aarch64.dmg`（`6.7 MB`，Notarization ID `b0588da5-59f6-4415-a29a-d0f5a3213387`，SHA-256 `0c3ab0966eb5a3bd680edc3fba4603a22b79eabf04be1eb2d9d796075cbc4e4f`），双产物均通过 `codesign --verify --deep --strict`、`xcrun stapler validate` 与 `spctl --assess -vv`（`source=Notarized Developer ID`）；已替换上传至 GitHub `v0.2.0` Release，并将 Apple 签名/公证与 Tauri 更新私钥写入 `gsailing19/agentsense` GitHub Actions Secrets。
+
 ## [2026-12-06] 应用内全链路中英双语（English / 中文 / 跟随系统）、英文 Retina 截图与 v0.2.0 重打验收
 
 - **Contract-First 契约与双语基础设施**：更新 [contracts/tauri-commands.yaml](contracts/tauri-commands.yaml)（`CheckupReport.locale?: string`、`run_checkup` / `test_byok_connection` / `preview_byok_payload` / `run_byok_diagnosis` 新增可选 `locale?: string`、新增 `sync_native_menu(locale: string)`），重新生成 TS/Rust 绑定并通过 `check_contract.sh`；新增 [app/src-tauri/src/i18n.rs](app/src-tauri/src/i18n.rs)（支持显式参数 → SQLite `app_config["locale"]` → macOS `AppleLanguages` / 环境变量自动解析，中文环境用 `zh`，其余默认 `en`）。

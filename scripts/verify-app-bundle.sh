@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 # verify-app-bundle.sh — Validate AgentSense v2 pure-Rust .app bundle
+#
+# Usage:
+#   bash scripts/verify-app-bundle.sh <path-to-.app> [--require-notarized]
 set -euo pipefail
 
-APP="${1:?Usage: verify-app-bundle.sh <path-to-.app>}"
+APP="${1:?Usage: verify-app-bundle.sh <path-to-.app> [--require-notarized]}"
+REQUIRE_NOTARIZED=0
+if [ "${2:-}" = "--require-notarized" ]; then
+    REQUIRE_NOTARIZED=1
+fi
 
 echo "=== Verifying: $APP ==="
 
@@ -28,7 +35,7 @@ if [ -z "$MAIN_BIN" ]; then
     echo "  [FAIL] No executable found in MacOS/"
     exit 1
 else
-    MAIN_ARCH=$(file "$MAIN_BIN" 2>/dev/null | grep -o 'arm64\|x86_64' | head -1 || echo "unknown")
+    MAIN_ARCH=$(file "$MAIN_BIN" 2>/dev/null | grep -oE 'arm64|x86_64' | sort -u | paste -sd ',' - || echo "unknown")
     echo "  [OK] Main binary: $(basename "$MAIN_BIN") ($MAIN_ARCH)"
 fi
 
@@ -48,12 +55,33 @@ else
     echo "  [WARN] data/curated-upgrades.json missing"
 fi
 
-# 5. Entitlements
-ENTITLEMENTS="$APP/Contents/entitlements.plist"
-if [ -f "$ENTITLEMENTS" ]; then
-    echo "  [OK] Entitlements present"
+# 5. Embedded entitlements & code signature
+codesign --verify --deep --strict "$APP"
+SIGN_INFO=$(codesign -dvv "$APP" 2>&1 || true)
+if echo "$SIGN_INFO" | grep -q "Authority=Developer ID Application:"; then
+    AUTHORITY=$(echo "$SIGN_INFO" | grep "Authority=Developer ID Application:" | head -1 | sed 's/^Authority=//')
+    echo "  [OK] Code signature valid (Developer ID: $AUTHORITY)"
+    IS_DEV_ID=1
 else
-    echo "  [INFO] No embedded entitlements (may be ad-hoc signed)"
+    echo "  [OK] Code signature valid (ad-hoc / local build)"
+    IS_DEV_ID=0
+fi
+
+if codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "com.apple.security"; then
+    echo "  [OK] Embedded entitlements present"
+else
+    echo "  [INFO] No embedded entitlements (local ad-hoc build)"
+fi
+
+# 6. Strict notarization check (optional flag)
+if [ "$REQUIRE_NOTARIZED" -eq 1 ]; then
+    if [ "$IS_DEV_ID" -ne 1 ]; then
+        echo "  [FAIL] --require-notarized specified, but bundle is not Developer ID signed"
+        exit 1
+    fi
+    xcrun stapler validate "$APP"
+    spctl --assess --type execute -vv "$APP"
+    echo "  [OK] Stapler ticket & Gatekeeper spctl assessment passed"
 fi
 
 echo "=== Verification complete ==="
