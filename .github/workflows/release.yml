@@ -1,0 +1,146 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: '10'
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Install system deps
+        run: brew install create-dmg
+
+      - name: Install frontend deps
+        working-directory: app
+        run: pnpm install --frozen-lockfile
+
+      - name: Quality gate & Rust unit tests
+        run: |
+          bash scripts/check.sh
+          (cd app/src-tauri && cargo test)
+
+      - name: Import Apple signing certificate
+        run: |
+          CERT_PATH=$RUNNER_TEMP/certificate.p12
+          KEYCHAIN_PATH=$RUNNER_TEMP/build.keychain-db
+          KEYCHAIN_PASSWORD=$(openssl rand -base64 24)
+
+          echo "${{ secrets.APPLE_CERTIFICATE }}" | base64 --decode > "$CERT_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security default-keychain -s "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+
+          security import "$CERT_PATH" \
+            -P "${{ secrets.APPLE_CERTIFICATE_PASSWORD }}" \
+            -A -t cert -f pkcs12 \
+            -k "$KEYCHAIN_PATH"
+
+          security set-key-partition-list \
+            -S apple-tool:,apple:,codesign: \
+            -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          security list-keychains -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | sed 's/"//g')
+
+          echo "Signing identities:"
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+
+          rm -f "$CERT_PATH"
+
+      - name: Build Tauri (universal)
+        working-directory: app
+        run: pnpm tauri build --target universal-apple-darwin
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+      - name: Verify pure-Rust bundle
+        run: bash scripts/verify-app-bundle.sh app/src-tauri/target/universal-apple-darwin/release/bundle/macos/AgentSense.app
+
+      - name: Rename DMG
+        run: |
+          TAG="${{ github.ref_name }}"
+          DMG_DIR="app/src-tauri/target/universal-apple-darwin/release/bundle/dmg"
+          if ls "$DMG_DIR"/*.dmg 2>/dev/null; then
+            for f in "$DMG_DIR"/*.dmg; do
+              mv "$f" "$DMG_DIR/AgentSense_${TAG}_universal.dmg"
+            done
+          fi
+
+      - name: Generate latest.json
+        run: |
+          TAG="${{ github.ref_name }}"
+          VERSION="${TAG#v}"
+          SIG_FILE="app/src-tauri/target/universal-apple-darwin/release/bundle/macos/AgentSense.app.tar.gz.sig"
+          if [ -f "$SIG_FILE" ]; then
+            SIG=$(cat "$SIG_FILE")
+            cat > app/src-tauri/target/universal-apple-darwin/release/bundle/latest.json << EOF
+          {
+            "version": "${VERSION}",
+            "notes": "AgentSense ${TAG}",
+            "pub_date": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "platforms": {
+              "darwin-universal": {
+                "signature": "${SIG}",
+                "url": "https://github.com/gsailing19/agentsense/releases/download/${TAG}/AgentSense.app.tar.gz"
+              }
+            }
+          }
+          EOF
+            echo "latest.json generated"
+          else
+            echo "SIG file not found, skipping latest.json"
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "AgentSense ${{ github.ref_name }}"
+          body: |
+            ## AgentSense ${{ github.ref_name }}
+
+            ### macOS 通用二进制（Apple Silicon + Intel）
+
+            `AgentSense_${{ github.ref_name }}_universal.dmg`
+
+            ### 安装说明
+            如果提示"无法验证开发者"：
+            1. 右键点击 DMG → 打开（不是双击）
+            2. 在弹出的对话框中点击"打开"
+
+            [完整更新日志](https://github.com/gsailing19/agentsense/blob/main/CHANGELOG.md)
+          files: |
+            app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            app/src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz
+            app/src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz.sig
+            app/src-tauri/target/universal-apple-darwin/release/bundle/latest.json
+          fail_on_unmatched_files: false

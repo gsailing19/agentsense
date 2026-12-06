@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231A1918'/%3E%3Cpath d='M50 6 L88 92 L73 92 L50 20 Z' fill='%23FAF8F4'/%3E%3Cpath d='M50 6 L12 92 L27 92 L50 20 Z' fill='%23D6CFC2'/%3E%3Ccircle cx='50' cy='46' r='13' fill='none' stroke='%23C85F3B' stroke-width='3.5'/%3E%3Ccircle cx='50' cy='46' r='4.5' fill='%23FAF8F4'/%3E%3C/svg%3E" />
+  <script>
+    try {
+      const q = new URLSearchParams(location.search).get("theme");
+      if (q === "light" || q === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = q;
+      } else {
+        const stored = localStorage.getItem("agentsense-color-scheme");
+        if (stored === "light" || stored === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      }
+    } catch (_) {}
+  </script>
+  <title>AgentSense v2 · 本地多 Agent 体检简报</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+
+      --font-sans: "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-serif: "New York", "Iowan Old Style", Georgia, "Source Han Sans SC", serif;
+      --font-mono: "SF Mono", SFMono-Regular, ui-monospace, Menlo, monospace;
+
+      --bg-paper: light-dark(#FAF8F4, #161513);
+      --bg-rail: light-dark(#F2EFE7, #1E1C19);
+      --bg-card: light-dark(#FFFFFF, #23211E);
+      --bg-tint: light-dark(#F6F3EB, #2B2824);
+      --bg-code: light-dark(#F3EFE6, #1B1917);
+
+      --ink-1: light-dark(#1A1918, #F3EFE8);
+      --ink-2: light-dark(#57534C, #B6AFA5);
+      --ink-3: light-dark(#857F75, #8C857B);
+
+      --line: light-dark(#E5E0D5, rgba(243, 239, 232, 0.10));
+      --line-strong: light-dark(#D6CFC2, rgba(243, 239, 232, 0.18));
+
+      --btn-primary-bg: light-dark(#1A1918, #F3EFE8);
+      --btn-primary-fg: light-dark(#FAF8F4, #161513);
+      --btn-primary-hover: light-dark(#32302D, #E2DDD3);
+
+      --terra: light-dark(#C85F3B, #E5825E);
+      --terra-soft: light-dark(#FBECE6, rgba(229, 130, 94, 0.16));
+      --terra-stripe-a: light-dark(#C85F3B, #E5825E);
+      --terra-stripe-b: light-dark(#EBB6A3, #5E3427);
+
+      --sage: light-dark(#2D6A4F, #57C492);
+      --sage-soft: light-dark(#E9F3EE, rgba(87, 196, 146, 0.14));
+      --crimson: light-dark(#B4372A, #F07569);
+      --crimson-border: light-dark(#E8C0BB, rgba(240, 117, 105, 0.35));
+      --amber: light-dark(#A6631B, #E9A94E);
+
+      --bar-keep: light-dark(#3D3B37, #CBC4B8);
+      --bar-mcp: light-dark(#9E978B, #756F65);
+
+      --shadow-subtle: light-dark(0 1px 2px rgba(26, 25, 24, 0.05), 0 1px 3px rgba(0, 0, 0, 0.32));
+      --shadow-float: light-dark(0 18px 44px rgba(26, 25, 24, 0.15), 0 22px 52px rgba(0, 0, 0, 0.6));
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg-paper);
+      color: var(--ink-1);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* ---- Left Warm Sand Rail ---- */
+    .rail {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--bg-rail);
+      border-right: 1px solid var(--line);
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .rail-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .lights {
+      display: flex;
+      gap: 7px;
+    }
+    .lights span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 0.5px solid rgba(26, 25, 24, 0.14);
+    }
+    .l-r { background: #E9685E; }
+    .l-y { background: #E9B84A; }
+    .l-g { background: #56B85C; }
+
+    .rail-status {
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 6px;
+      margin-bottom: 20px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-1);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 22px;
+    }
+
+    .nav-btn {
+      appearance: none;
+      width: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .nav-btn:hover {
+      background: color-mix(in srgb, var(--bg-card) 55%, transparent);
+      color: var(--ink-1);
+    }
+
+    .nav-btn[aria-current="page"] {
+      background: var(--bg-card);
+      color: var(--ink-1);
+      font-weight: 600;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .nav-num {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .nav-btn[aria-current="page"] .nav-num {
+      color: var(--terra);
+      font-weight: 650;
+    }
+
+    .rail-section-title {
+      padding: 0 10px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-3);
+    }
+
+    .agent-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 0 4px;
+    }
+
+    .agent-mini {
+      appearance: none;
+      border: none;
+      background: transparent;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 6px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: background-color 130ms var(--ease-out), color 130ms var(--ease-out);
+    }
+
+    .agent-mini:hover {
+      background: color-mix(in srgb, var(--bg-card) 60%, transparent);
+      color: var(--ink-1);
+    }
+
+    .agent-mini-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .agent-mini-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .rail-footer {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .byok-pill {
+      appearance: none;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease-out);
+    }
+
+    #rail-ai-label {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #rail-ai-state {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .byok-pill:hover {
+      border-color: var(--line-strong);
+    }
+
+    .byok-pill strong {
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    .rail-actions {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .rail-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      cursor: pointer;
+      transition: color 130ms var(--ease-out), background-color 130ms var(--ease-out);
+    }
+
+    .rail-link:hover {
+      color: var(--ink-1);
+      background: color-mix(in srgb, var(--bg-card) 55%, transparent);
+    }
+
+    /* ---- Main Editorial Sheet ---- */
+    .sheet {
+      padding: 28px 44px 56px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      min-width: 0;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sheet-title-wrap {
+      min-width: 0;
+    }
+
+    .sheet-title-wrap h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--ink-1);
+    }
+
+    .sheet-title-wrap h1 .accent-num {
+      color: var(--terra);
+      font-family: var(--font-serif);
+      font-weight: 600;
+    }
+
+    .sheet-title-wrap h1 .accent-good {
+      color: var(--sage);
+    }
+
+    .sheet-lead {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      max-width: 58ch;
+    }
+
+    .score-monolith {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-left: 22px;
+      border-left: 1px solid var(--line);
+    }
+
+    .score-block {
+      text-align: right;
+    }
+
+    .score-big {
+      font-family: var(--font-serif);
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--ink-1);
+    }
+
+    .score-after {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--sage);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn-editorial {
+      appearance: none;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--btn-primary-bg);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+    }
+
+    .btn-editorial:hover {
+      background: var(--btn-primary-hover);
+      border-color: var(--btn-primary-hover);
+    }
+
+    .btn-editorial:active {
+      transform: scale(0.985);
+    }
+
+    .btn-editorial-ghost {
+      appearance: none;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-card);
+      color: var(--ink-1);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 550;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .btn-editorial-ghost:hover {
+      background: var(--bg-tint);
+    }
+
+    .btn-editorial-risk {
+      color: var(--crimson);
+      border-color: var(--crimson-border);
+    }
+
+    .btn-text {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: color 130ms var(--ease-out), background-color 130ms var(--ease-out);
+    }
+
+    .btn-text:hover {
+      color: var(--ink-1);
+      background: var(--bg-tint);
+    }
+
+    button:focus-visible, summary:focus-visible, input:focus-visible {
+      outline: 2px solid var(--terra);
+      outline-offset: 2px;
+    }
+
+    /* ---- Figure 1: Research-Style Context Anatomy Chart ---- */
+    .figure-box {
+      margin-top: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .figure-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 13px;
+    }
+
+    .figure-title {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--ink-1);
+    }
+
+    .figure-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--ink-2);
+      flex-wrap: wrap;
+    }
+
+    .leg {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2.5px;
+    }
+
+    .swatch-bloat {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--terra-stripe-a),
+        var(--terra-stripe-a) 3px,
+        var(--terra-stripe-b) 3px,
+        var(--terra-stripe-b) 6px
+      );
+    }
+
+    .bar-grid {
+      display: grid;
+      grid-template-columns: 126px minmax(0, 1fr) 128px;
+      row-gap: 9px;
+      column-gap: 14px;
+      align-items: center;
+    }
+
+    .ag-label {
+      font-size: 13px;
+      font-weight: 550;
+      color: var(--ink-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      height: 14px;
+      background: var(--bg-tint);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      gap: 1.5px;
+    }
+
+    .seg-keep {
+      background: var(--bar-keep);
+      transition: width 320ms var(--ease-out);
+    }
+    .seg-mcp {
+      background: var(--bar-mcp);
+      transition: width 320ms var(--ease-out);
+    }
+    .seg-trim {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--terra-stripe-a),
+        var(--terra-stripe-a) 4px,
+        var(--terra-stripe-b) 4px,
+        var(--terra-stripe-b) 8px
+      );
+      transition: width 320ms var(--ease-out);
+    }
+
+    .ag-val {
+      text-align: right;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .ag-val .trim-tag {
+      color: var(--terra);
+      font-weight: 600;
+      margin-left: 5px;
+    }
+
+    /* ---- Editorial Monograph Findings Section ---- */
+    .findings-head {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--ink-1);
+    }
+
+    .findings-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .filter-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .filter-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      cursor: pointer;
+      transition: background-color 130ms var(--ease-out), color 130ms var(--ease-out);
+    }
+
+    .filter-tab:hover {
+      color: var(--ink-1);
+    }
+
+    .filter-tab[aria-selected="true"] {
+      background: var(--bg-tint);
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    .finding-row {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .finding-row:last-child {
+      border-bottom: none;
+    }
+
+    .kind-col {
+      font-size: 12px;
+      font-weight: 650;
+      padding-top: 2px;
+    }
+    .kind-danger { color: var(--crimson); }
+    .kind-upgrade { color: var(--amber); }
+    .kind-prune { color: var(--sage); }
+    .kind-ai { color: var(--terra); }
+
+    .kind-sub {
+      display: block;
+      font-weight: 400;
+      color: var(--ink-3);
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .finding-main {
+      min-width: 0;
+    }
+
+    .finding-main h3 {
+      margin: 0 0 4px;
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--ink-1);
+      line-height: 1.4;
+    }
+
+    .finding-meta {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-bottom: 6px;
+    }
+
+    .finding-eli5 {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.55;
+    }
+
+    .finding-action-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .impact-caption {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sage);
+      white-space: nowrap;
+    }
+    .impact-caption.risk { color: var(--crimson); }
+    .impact-caption.upgrade { color: var(--amber); }
+
+    /* Illustrated 9 -> 1 / Compare Editorial Strip */
+    .diagram-inline {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: 8px;
+      background: var(--bg-tint);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mini-grid-9 {
+      display: grid;
+      grid-template-columns: repeat(3, 8px);
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .mini-grid-9 span {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--line-strong);
+    }
+
+    .diag-text {
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .diag-text strong {
+      color: var(--ink-1);
+    }
+
+    /* Native <details> Progressive Disclosure */
+    details.tech-details {
+      margin-top: 8px;
+    }
+
+    details.tech-details > summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--ink-3);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.tech-details > summary::-webkit-details-marker { display: none; }
+
+    details.tech-details > summary::before {
+      content: "▸";
+      display: inline-block;
+      transition: transform 160ms var(--ease-out);
+    }
+
+    details.tech-details[open] > summary::before {
+      transform: rotate(90deg);
+    }
+
+    details.tech-details > summary:hover {
+      color: var(--ink-1);
+    }
+
+    details.tech-details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    details.tech-details:not([open])::details-content {
+      block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      details.tech-details::details-content {
+        transition: block-size 200ms var(--ease-out), content-visibility 200ms var(--ease-out);
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    .tech-body {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-code);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    /* ---- Agent Bills View ---- */
+    .bill-card {
+      margin-top: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .bill-card-top {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr) 120px;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .bill-ag-name {
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--ink-1);
+    }
+
+    .bill-ag-path {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .asset-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .asset-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-3);
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .asset-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    .asset-table tr:last-child td { border-bottom: none; }
+
+    /* ---- Quarantine Page ---- */
+    .callout-warm {
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--bg-tint);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .q-card {
+      margin-top: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .q-card-path {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 3px;
+      overflow-wrap: break-word;
+    }
+
+    /* ---- Empty / Scanning Panel ---- */
+    .state-panel {
+      margin-top: 22px;
+      padding: 36px 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .state-panel h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    .state-panel p {
+      margin: 0 auto 16px;
+      max-width: 50ch;
+      color: var(--ink-2);
+    }
+
+    /* ---- Native <dialog> Modals ---- */
+    dialog {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-card);
+      color: var(--ink-1);
+      padding: 0;
+      width: min(620px, calc(100vw - 32px));
+      max-height: calc(100vh - 48px);
+      border-radius: 14px;
+      box-shadow: var(--shadow-float);
+      margin: auto;
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 200ms;
+      transition-timing-function: var(--ease-out);
+      transition-behavior: allow-discrete;
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(0.97) translateY(6px);
+      }
+    }
+
+    dialog::backdrop {
+      background-color: rgba(26, 25, 24, 0);
+      backdrop-filter: blur(2px);
+      transition-property: background-color, display, overlay;
+      transition-duration: 200ms;
+      transition-timing-function: var(--ease-out);
+      transition-behavior: allow-discrete;
+    }
+
+    dialog[open]:where(:not([data-closing])) {
+      opacity: 1;
+      @starting-style { opacity: 0; }
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(1) translateY(0);
+        @starting-style { transform: scale(0.97) translateY(6px); }
+      }
+    }
+
+    dialog[open]:where(:not([data-closing]))::backdrop {
+      background-color: rgba(26, 25, 24, 0.36);
+      @starting-style { background-color: rgba(26, 25, 24, 0); }
+    }
+
+    .dialog-shell {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 48px);
+    }
+
+    .dialog-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dialog-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      outline: none;
+    }
+
+    .dialog-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .dialog-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .pref-tabs {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--bg-tint);
+      border: 1px solid var(--line);
+      gap: 2px;
+      margin-bottom: 16px;
+    }
+
+    .pref-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 5px 13px;
+      border-radius: 6.5px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+
+    .pref-tab-btn[aria-selected="true"],
+    .pref-tab-btn[aria-checked="true"] {
+      background: var(--bg-card);
+      color: var(--ink-1);
+      font-weight: 600;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .provider-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0 16px;
+    }
+
+    .provider-opt {
+      appearance: none;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--bg-paper);
+      color: var(--ink-1);
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .provider-opt[aria-checked="true"] {
+      border-color: var(--terra);
+      background: var(--terra-soft);
+    }
+
+    .provider-opt-name { display: block; font-size: 13px; font-weight: 650; }
+    .provider-opt-model { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+
+    .field-group { margin-bottom: 14px; }
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .field-hint { font-weight: 400; color: var(--ink-3); }
+    .text-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-paper);
+      color: var(--ink-1);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .report-hero {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: 10px;
+      background: var(--bg-tint);
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .rep-label { font-size: 12px; color: var(--ink-2); }
+    .rep-val { font-family: var(--font-serif); font-size: 22px; font-weight: 600; margin-top: 2px; }
+    .rep-val.good { color: var(--sage); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--terra);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    /* ---- Responsive: Minimum macOS Window 880px ---- */
+    @media (max-width: 960px) {
+      .app {
+        grid-template-columns: 196px minmax(0, 1fr);
+      }
+      .sheet {
+        padding: 22px 24px 48px;
+      }
+      .sheet-head {
+        flex-direction: column;
+        gap: 14px;
+      }
+      .score-monolith {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--line);
+        padding-left: 0;
+        padding-top: 12px;
+        justify-content: space-between;
+      }
+      .score-block { text-align: left; }
+      .finding-row {
+        grid-template-columns: 74px minmax(0, 1fr);
+      }
+      .finding-action-col {
+        grid-column: 2;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        margin-top: 8px;
+      }
+      .bill-card-top {
+        grid-template-columns: 1fr auto;
+      }
+      .bill-bar-slot {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Left Warm Editorial Rail -->
+    <aside class="rail">
+      <div>
+        <div class="rail-top-bar">
+          <div class="lights" aria-hidden="true">
+            <span class="l-r"></span><span class="l-y"></span><span class="l-g"></span>
+          </div>
+          <span class="rail-status" id="rail-status">离线已就绪</span>
+        </div>
+
+        <div class="brand">
+          <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true">
+            <rect width="100" height="100" rx="22" fill="#1A1918"/>
+            <path d="M 50 6 L 88 92 L 73 92 L 50 20 Z" fill="#FAF8F4"/>
+            <path d="M 50 6 L 12 92 L 27 92 L 50 20 Z" fill="#D6CFC2"/>
+            <circle cx="50" cy="46" r="13" fill="none" stroke="#C85F3B" stroke-width="3.2"/>
+            <circle cx="50" cy="46" r="4.5" fill="#FAF8F4"/>
+          </svg>
+          <span class="brand-title">AgentSense</span>
+        </div>
+
+        <nav class="nav-list" aria-label="主导航">
+          <button type="button" class="nav-btn" data-nav="report" aria-current="page">
+            <span>体检简报</span><span class="nav-num tabular" id="nav-count-report">7</span>
+          </button>
+          <button type="button" class="nav-btn" data-nav="bills">
+            <span>Agent 账单</span><span class="nav-num tabular" id="nav-count-bills">5</span>
+          </button>
+          <button type="button" class="nav-btn" data-nav="upgrades">
+            <span>官方升级对照</span><span class="nav-num tabular" id="nav-count-upgrades">2</span>
+          </button>
+          <button type="button" class="nav-btn" data-nav="quarantine">
+            <span>安全隔离区</span><span class="nav-num tabular" id="nav-count-quarantine">1</span>
+          </button>
+        </nav>
+
+        <div class="rail-section-title">本机已装生态</div>
+        <div class="agent-mini-list tabular" id="rail-agent-list"></div>
+      </div>
+
+      <div class="rail-footer">
+        <button type="button" class="byok-pill" id="btn-rail-ai" title="配置或切换 BYOK AI 医生">
+          <span id="rail-ai-label">AI 复诊 · <strong>Grok 4.1 Fast</strong></span>
+          <span id="rail-ai-state" style="color: var(--sage); font-weight: 600;">已连接</span>
+        </button>
+        <div class="rail-actions">
+          <button type="button" class="rail-link" id="btn-export">导出简报</button>
+          <button type="button" class="rail-link" id="btn-prefs">偏好设置 ⌘,</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Editorial Reading Sheet -->
+    <main class="sheet">
+      <!-- VIEW 1: CHECKUP MONOGRAPH REPORT -->
+      <section id="view-report" aria-label="体检简报">
+        <header class="sheet-head">
+          <div class="sheet-title-wrap">
+            <h1 id="report-headline">你的多 Agent 环境可轻松减负 <span class="accent-num tabular">22.5%</span></h1>
+            <p class="sheet-lead" id="report-lead"></p>
+          </div>
+          <div class="score-monolith">
+            <div class="score-block">
+              <div class="score-big tabular"><span id="metric-score">68</span><span style="font-size: 16px; color: var(--ink-3); font-weight: 400;"> /100</span></div>
+              <div class="score-after tabular" id="metric-score-after">瘦身后预计 94 分</div>
+            </div>
+            <button type="button" class="btn-editorial" id="btn-rescan">重新体检</button>
+          </div>
+        </header>
+
+        <!-- Figure 1: Live Context Anatomy Chart -->
+        <section class="figure-box" aria-label="每轮常驻上下文账单图">
+          <div class="figure-head">
+            <span class="figure-title">图 1 · 每轮开场常驻上下文账单（斜纹区为可立即回收的冗余额度）</span>
+            <div class="figure-legend">
+              <span class="leg"><span class="swatch" style="background: var(--bar-keep)"></span>必要指令与核心技能</span>
+              <span class="leg"><span class="swatch" style="background: var(--bar-mcp)"></span>MCP 连接</span>
+              <span class="leg"><span class="swatch swatch-bloat"></span><span class="tabular" id="legend-trim-total">可停用冗余 (-6,380)</span></span>
+            </div>
+          </div>
+          <div class="bar-grid tabular" id="figure-bars"></div>
+        </section>
+
+        <!-- Findings Header + Inline Filter -->
+        <div class="findings-head">
+          <h2>核心诊断与处方（按影响度排序）</h2>
+          <div class="filter-strip" role="tablist" aria-label="筛选处方" id="filter-strip">
+            <button type="button" class="filter-tab" role="tab" aria-selected="true" data-filter="all">全部 (<span class="tabular" id="f-all">7</span>)</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="danger">安全 (<span class="tabular" id="f-danger">1</span>)</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="upgrade">官方替代 (<span class="tabular" id="f-upgrade">2</span>)</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="prune">瘦身 (<span class="tabular" id="f-prune">4</span>)</button>
+          </div>
+        </div>
+
+        <div id="findings-list"></div>
+      </section>
+
+      <!-- VIEW 2: AGENT BILLS -->
+      <section id="view-bills" class="hidden" aria-label="Agent 账单">
+        <header class="sheet-head">
+          <div class="sheet-title-wrap">
+            <h1>一份文件，多份账单</h1>
+            <p class="sheet-lead">本机共检测到 <span class="tabular" id="bills-ag-count">5</span> 个 AI 助手，合计 <span class="tabular" id="bills-asset-count">129 技能 · 7 MCP</span>。下方按每轮开场扣除的常驻额度降序排列。</p>
+          </div>
+          <div class="score-monolith">
+            <div class="score-block">
+              <div class="score-big tabular" style="font-size: 28px;" id="bills-total-tok">28,386</div>
+              <div class="score-after" style="color: var(--ink-2);">tokens / 轮总计</div>
+            </div>
+          </div>
+        </header>
+
+        <details class="tech-details" style="margin-top: 14px;">
+          <summary>大白话说明：这些 Token 数字是怎么算出来的？</summary>
+          <div class="tech-body" style="font-family: var(--font-sans); color: var(--ink-1);">每次你给 AI 发消息，它都会先把“总规则文件 (AGENTS/CLAUDE/GEMINI.md) + 所有已装技能的目录卡片 + MCP 工具清单”悄悄放进上下文。AgentSense 纯本地统计这些文件字数（英文约 4 字符 = 1 Token，中文约 1.5 字符 = 1 Token），MCP 按单个连接保守估算 420 Token，全程离线绝不上传源码。</div>
+        </details>
+
+        <div id="bills-cards"></div>
+      </section>
+
+      <!-- VIEW 3: OFFICIAL UPGRADES -->
+      <section id="view-upgrades" class="hidden" aria-label="官方升级对照">
+        <header class="sheet-head">
+          <div class="sheet-title-wrap">
+            <h1>第三方散装版 → 官方维护升级对照</h1>
+            <p class="sheet-lead">对照开源策展映射表（curated-upgrades.json · 收录 48 组官方维护源）与本机已装插件目录，标出值得替换的旧版技能。</p>
+          </div>
+        </header>
+        <div id="upgrades-list" style="margin-top: 8px;"></div>
+      </section>
+
+      <!-- VIEW 4: QUARANTINE -->
+      <section id="view-quarantine" class="hidden" aria-label="安全隔离区">
+        <header class="sheet-head">
+          <div class="sheet-title-wrap">
+            <h1>安全隔离区</h1>
+            <p class="sheet-lead">所有通过 AgentSense 停用的技能都会原样收进本地储物箱 <code>~/.agentsense/quarantine/</code>，随时可一键无损还原。</p>
+          </div>
+          <div class="score-monolith">
+            <div class="score-block">
+              <div class="score-big tabular" style="font-size: 28px;" id="q-saved-total">410</div>
+              <div class="score-after">累计已省 tok / 轮</div>
+            </div>
+          </div>
+        </header>
+        <div id="quarantine-cards"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- DIALOG: PREFERENCES (Cmd+,) -->
+  <dialog id="dialog-prefs" closedby="any" aria-labelledby="p-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h2 id="p-title" tabindex="-1">偏好设置</h2>
+        <button type="button" class="btn-text" data-close-dialog="dialog-prefs" aria-label="关闭偏好设置">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="pref-tabs" role="tablist" aria-label="设置分组">
+          <button type="button" class="pref-tab-btn" role="tab" aria-selected="true" data-pref-tab="byok">AI 医生 (BYOK)</button>
+          <button type="button" class="pref-tab-btn" role="tab" aria-selected="false" data-pref-tab="appearance">外观与扫描</button>
+          <button type="button" class="pref-tab-btn" role="tab" aria-selected="false" data-pref-tab="rules">官方规则库</button>
+        </div>
+
+        <div id="pref-panel-byok">
+          <div class="callout-warm" style="margin-top: 0; margin-bottom: 14px;">
+            <strong style="color: var(--ink-1);">离线即完整可用：</strong>不配 API Key 也能跑出全景简报、Token 账单与 12 条静态体检。接入自有模型后，额外解锁“名字不同但功能撞车”的语义复诊。
+          </div>
+
+          <div class="field-label"><span>选择模型服务商（平等一等原生预设）</span></div>
+          <div class="provider-grid" role="radiogroup" aria-label="模型服务商" id="provider-grid">
+            <button type="button" class="provider-opt" role="radio" aria-checked="true" data-provider="xai">
+              <span class="provider-opt-name">xAI Grok</span>
+              <span class="provider-opt-model">grok-4.1-fast</span>
+            </button>
+            <button type="button" class="provider-opt" role="radio" aria-checked="false" data-provider="gemini">
+              <span class="provider-opt-name">Google Gemini</span>
+              <span class="provider-opt-model">gemini-2.5-flash</span>
+            </button>
+            <button type="button" class="provider-opt" role="radio" aria-checked="false" data-provider="deepseek">
+              <span class="provider-opt-name">DeepSeek</span>
+              <span class="provider-opt-model">deepseek-chat</span>
+            </button>
+            <button type="button" class="provider-opt" role="radio" aria-checked="false" data-provider="openai">
+              <span class="provider-opt-name">OpenAI</span>
+              <span class="provider-opt-model">gpt-4.1-mini</span>
+            </button>
+            <button type="button" class="provider-opt" role="radio" aria-checked="false" data-provider="anthropic">
+              <span class="provider-opt-name">Anthropic</span>
+              <span class="provider-opt-model">claude-sonnet-4</span>
+            </button>
+            <button type="button" class="provider-opt" role="radio" aria-checked="false" data-provider="ollama">
+              <span class="provider-opt-name">本地 Ollama</span>
+              <span class="provider-opt-model">完全离线 · 零外发</span>
+            </button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-endpoint"><span>接口地址</span><span class="field-hint">OpenAI 兼容协议</span></label>
+            <input id="input-endpoint" class="text-input" type="text" value="https://api.x.ai/v1" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-apikey"><span>API Key</span><span class="field-hint">仅加密存入 macOS 钥匙串</span></label>
+            <input id="input-apikey" class="text-input" type="password" value="xai-••••••••••••••••••••" />
+          </div>
+
+          <details class="tech-details">
+            <summary>隐私透明：预览发送给 AI 医生的脱敏元数据</summary>
+            <div class="tech-body">{
+  "agents": ["antigravity", "claude", "codex", "grok-build", "dsh"],
+  "skills_meta_only": [
+    {"name": "pptx", "agent": "claude", "bytes": 4820},
+    {"name": "presentation", "agent": "claude", "bytes": 5110}
+  ],
+  "source_code_or_secrets": false
+}</div>
+          </details>
+        </div>
+
+        <div id="pref-panel-appearance" class="hidden">
+          <div class="field-group">
+            <div class="field-label"><span>界面外观</span><span class="field-hint">默认跟随 macOS 系统</span></div>
+            <div class="pref-tabs" role="radiogroup" aria-label="外观模式" id="theme-controls">
+              <button type="button" class="pref-tab-btn" role="radio" aria-checked="true" data-theme-choice="system">跟随系统</button>
+              <button type="button" class="pref-tab-btn" role="radio" aria-checked="false" data-theme-choice="light">暖纸浅色</button>
+              <button type="button" class="pref-tab-btn" role="radio" aria-checked="false" data-theme-choice="dark">炭墨深色</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-scan-root"><span>项目扫描根目录</span><span class="field-hint">纯 Rust 本地快扫</span></label>
+            <input id="input-scan-root" class="text-input" type="text" value="~/Projects" />
+          </div>
+          <p style="font-size: 12.5px; color: var(--ink-2); margin: 0;">声明式覆盖 8 大主流 Agent（Antigravity、Claude Code、Codex、Grok Build、Cursor、Windsurf、OpenCode、Gemini CLI）+ 通用 <code>.agents/skills</code> 与 DeepSeek Harness。未安装的自动隐藏。</p>
+        </div>
+
+        <div id="pref-panel-rules" class="hidden">
+          <div class="callout-warm" style="margin-top: 0;">
+            <strong style="color: var(--ink-1);">混合三层官方替代源：</strong>内置开源策展 JSON（离线即用）+ GitHub 静默增量更新 + BYOK 语义补充。
+          </div>
+          <div class="q-card">
+            <div>
+              <div style="font-weight: 650;">curated-upgrades.json</div>
+              <div class="q-card-path">版本 2026.12.06 · 48 组官方维护映射 · 12 条静态体检规则</div>
+            </div>
+            <button type="button" class="btn-editorial-ghost" id="btn-check-rules">检查更新</button>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn-text" id="btn-toggle-ai-off">切回纯离线</button>
+        <button type="button" class="btn-editorial" id="btn-save-prefs">保存设置</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG: EXPORT REPORT -->
+  <dialog id="dialog-report" closedby="any" aria-labelledby="r-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h2 id="r-title" tabindex="-1">导出体检与瘦身简报</h2>
+        <button type="button" class="btn-text" data-close-dialog="dialog-report" aria-label="关闭简报">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="report-hero tabular">
+          <div>
+            <div class="rep-label">健康分变化</div>
+            <div class="rep-val good" id="rep-score">68 → 68</div>
+          </div>
+          <div>
+            <div class="rep-label">已省每轮额度</div>
+            <div class="rep-val good" id="rep-saved">0 tok</div>
+          </div>
+          <div>
+            <div class="rep-label">安全隔离归档</div>
+            <div class="rep-val" id="rep-quarantined">1 项</div>
+          </div>
+        </div>
+        <div class="tech-body" id="rep-markdown"></div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn-text" data-close-dialog="dialog-report">关闭</button>
+        <button type="button" class="btn-editorial" id="btn-copy-report">复制 Markdown 简报</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Reversible Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button type="button" class="toast-undo hidden" id="toast-undo">撤回</button>
+  </div>
+
+  <script>
+    const PROVIDERS = {
+      xai: { name: "xAI Grok", model: "Grok 4.1 Fast", endpoint: "https://api.x.ai/v1", needKey: true },
+      gemini: { name: "Google Gemini", model: "Gemini 2.5 Flash", endpoint: "https://generativelanguage.googleapis.com/v1beta/openai", needKey: true },
+      deepseek: { name: "DeepSeek", model: "DeepSeek Chat", endpoint: "https://api.deepseek.com/v1", needKey: true },
+      openai: { name: "OpenAI", model: "GPT-4.1 Mini", endpoint: "https://api.openai.com/v1", needKey: true },
+      anthropic: { name: "Anthropic", model: "Claude Sonnet 4", endpoint: "https://api.anthropic.com/v1", needKey: true },
+      ollama: { name: "本地 Ollama", model: "本地离线模型", endpoint: "http://localhost:11434/v1", needKey: false }
+    };
+
+    const INITIAL_STATE = {
+      nav: "report",
+      filter: "all",
+      scanning: false,
+      aiEnabled: true,
+      aiProvider: "xai",
+      baseScore: 68,
+      agents: [
+        {
+          id: "antigravity", name: "Antigravity", path: "~/.gemini/config/",
+          instrTokens: 1770, mcpCount: 2, mcpTokens: 840,
+          skills: [
+            { id: "ag-cf", name: "cloudflare (官方插件 · 24 技能)", metaTokens: 2145, trimmable: false, note: "官方自动维护版本" },
+            { id: "ag-gem", name: "gemini-api (官方插件 · 5 技能)", metaTokens: 904, trimmable: false, note: "官方维护" },
+            { id: "ag-gws", name: "Google Workspace 插件集 (3 技能)", metaTokens: 529, trimmable: false, note: "gdocs / gdrive / gmail" },
+            { id: "ag-cdt", name: "chrome-devtools 插件 (6 技能)", metaTokens: 655, trimmable: false, note: "官方维护" },
+            { id: "ag-core", name: "自定义与内置技能 (19 技能)", metaTokens: 2974, trimmable: false, note: "正常服役中" }
+          ]
+        },
+        {
+          id: "claude", name: "Claude Code", path: "~/.claude/",
+          instrTokens: 1985, mcpCount: 2, mcpTokens: 840,
+          skills: [
+            { id: "cc-cf", name: "Cloudflare 散装旧副本 (5 技能)", metaTokens: 1620, trimmable: true, rxId: "rx-cf-official", note: "落后于本机官方插件版" },
+            { id: "cc-pdf", name: "pdf (社区旧版)", metaTokens: 320, trimmable: true, rxId: "rx-pdf-official", note: "已有 Anthropic 官方新版" },
+            { id: "cc-sec", name: "security-check (42 KB)", metaTokens: 580, trimmable: true, rxId: "rx-bloat-sec", note: "展开瞬耗 ~14,000 Token" },
+            { id: "cc-eli5", name: "eli5 (过时拷贝)", metaTokens: 390, trimmable: true, rxId: "rx-dup-drift", note: "与 ~/.agents/skills 版本漂移" },
+            { id: "cc-pres", name: "presentation", metaTokens: 640, trimmable: true, aiOnly: true, rxId: "rx-ai-overlap", note: "与 pptx 功能重叠 90%" },
+            { id: "cc-core", name: "其余常用技能 (41 技能)", metaTokens: 1897, trimmable: false, note: "正常服役中" }
+          ]
+        },
+        {
+          id: "codex", name: "Codex", path: "~/.codex/",
+          instrTokens: 2387, mcpCount: 2, mcpTokens: 840,
+          skills: [
+            { id: "cx-cf", name: "Cloudflare 散装旧副本 (4 技能)", metaTokens: 1500, trimmable: true, rxId: "rx-cf-official", note: "与 Antigravity 官方版重复" },
+            { id: "cx-br", name: "browser-skill (过时拷贝)", metaTokens: 480, trimmable: true, rxId: "rx-dup-drift", note: "与共享目录版本漂移" },
+            { id: "cx-taste", name: "taste-skill (命名错位)", metaTokens: 240, trimmable: true, rxId: "rx-name-mismatch", note: "声明名 design-taste-frontend" },
+            { id: "cx-core", name: "其余常用技能 (10 技能)", metaTokens: 615, trimmable: false, note: "正常服役中" }
+          ]
+        },
+        {
+          id: "dsh", name: "DeepSeek Harness", path: "~/.dsh/",
+          instrTokens: 1985, mcpCount: 0, mcpTokens: 0,
+          skills: [
+            { id: "ds-ts", name: "typesafe-ai (重复拷贝)", metaTokens: 610, trimmable: true, rxId: "rx-dup-drift", note: "与 Codex 物理重复" }
+          ]
+        },
+        {
+          id: "grok", name: "Grok Build", path: "~/.grok/",
+          instrTokens: 680, mcpCount: 1, mcpTokens: 420,
+          skills: [
+            { id: "gb-core", name: "已装工作流技能 (5 技能)", metaTokens: 540, trimmable: false, note: "结构清爽，负荷健康" }
+          ]
+        }
+      ],
+      prescriptions: [
+        {
+          id: "rx-sec-key", ruleId: "SEC-01", category: "danger", kindLabel: "安全红线",
+          aiOnly: false, resolved: false, scoreGain: 8, tokenSave: 0,
+          agents: ["Claude Code"], impactText: "高危 · 已脱敏", impactTone: "risk",
+          title: "Claude MCP 配置中检测到明文键 OPENAI_API_KEY（指纹 sk-p***）",
+          eli5: "大白话：就像把家门钥匙贴在门外。配置若同步到网盘或发给别人排障容易泄露，建议改用环境变量引用。",
+          primary: { type: "reveal", label: "定位配置文件" },
+          secondary: { type: "copy", label: "复制改写建议", copyText: "将 ~/.claude.json 中的明文键值改为 ${OPENAI_API_KEY} 并轮换旧密钥。" },
+          techDetail: "规则: SEC-01\n文件: ~/.claude.json → mcpServers.legacy-helper.env\n命中键名: OPENAI_API_KEY (指纹 sk-p***，全文自动屏蔽)"
+        },
+        {
+          id: "rx-cf-official", ruleId: "UPG-02", category: "upgrade", kindLabel: "官方替代",
+          aiOnly: false, resolved: false, scoreGain: 8, tokenSave: 3120,
+          agents: ["Claude Code", "Codex", "Antigravity"], impactText: "立省 3,120 tok", impactTone: "upgrade",
+          title: "Cloudflare 9 个散装旧副本可收拢为本机已装的官方插件版",
+          eli5: "大白话：你在 Claude 和 Codex 手动拷了 9 个旧技能，但电脑里已有官方自动更新的插件版。停用旧副本既避免过时写法，每轮立省 3,120 Token。",
+          diagram: { grid9: true, left: "Claude (5) + Codex (4) 散装旧版 · 8.8 KB", right: "Cloudflare 官方插件", rightMeta: "32.3 KB 最新维护" },
+          primary: { type: "quarantine", label: "安全停用 9 项" },
+          secondary: { type: "reveal", label: "查看目录" },
+          qItems: [{ id: "q-cf-9", name: "Cloudflare 散装旧副本 (9 项合集)", agent: "Claude Code + Codex", path: "~/.claude/skills/cloudflare* & ~/.codex/skills/cloudflare*", savedTokens: 3120, rxId: "rx-cf-official", skillIds: ["cc-cf", "cx-cf"] }],
+          techDetail: "规则: UPG-02 (散装旧副本落后于官方插件)\n覆盖技能: cloudflare, agents-sdk, wrangler, durable-objects, turnstile-spin 等 9 处\n还原机制: 移入 ~/.agentsense/quarantine/，可随时一键恢复"
+        },
+        {
+          id: "rx-pdf-official", ruleId: "UPG-01", category: "upgrade", kindLabel: "官方替代",
+          aiOnly: false, resolved: false, scoreGain: 3, tokenSave: 320,
+          agents: ["Claude Code"], impactText: "官方同步维护", impactTone: "upgrade",
+          title: "社区版 pdf 技能可升级为 Anthropic 官方维护版",
+          eli5: "大白话：社区旧版已半年未修，Anthropic 官方现已推出同步更新的正式版，读长表格更稳。先复制命令装官方版，再把旧的停用即可。",
+          diagram: { grid9: false, left: "社区版 pdf (6 个月未更新)", right: "anthropics/skills · 官方 pdf", rightMeta: "官方持续维护" },
+          primary: { type: "copy", label: "复制官方命令", copyText: "claude plugin install pdf@anthropic-agent-skills" },
+          secondary: { type: "quarantine", label: "停用旧社区版" },
+          qItems: [{ id: "q-pdf", name: "pdf (社区旧版)", agent: "Claude Code", path: "~/.claude/skills/pdf", savedTokens: 320, rxId: "rx-pdf-official", skillIds: ["cc-pdf"] }],
+          techDetail: "规则: UPG-01 (命中开源策展表 curated-upgrades.json)\n旧路径: ~/.claude/skills/pdf\n推荐命令: claude plugin install pdf@anthropic-agent-skills"
+        },
+        {
+          id: "rx-dup-drift", ruleId: "RED-01", category: "prune", kindLabel: "去重瘦身",
+          aiOnly: false, resolved: false, scoreGain: 4, tokenSave: 1480,
+          agents: ["Claude Code", "Codex", "DeepSeek Harness"], impactText: "省 1,480 tok", impactTone: "save",
+          title: "3 组跨 Agent 物理重复技能已发生版本漂移",
+          eli5: "大白话：同一个技能在不同工具里各拷了一份，后来只改了其中一份，导致几个助手按不同规矩干活。停用过时副本就能立刻止损。",
+          primary: { type: "quarantine", label: "停用 3 个旧副本" },
+          secondary: { type: "reveal", label: "查看对比路径" },
+          qItems: [{ id: "q-dup-3", name: "eli5 / browser-skill / typesafe-ai 旧副本", agent: "Claude + Codex + DSH", path: "~/.claude/skills/eli5, ~/.codex/skills/browser-skill, ~/.dsh/skills/typesafe-ai", savedTokens: 1480, rxId: "rx-dup-drift", skillIds: ["cc-eli5", "cx-br", "ds-ts"] }],
+          techDetail: "规则: RED-01 (跨 Agent 物理拷贝内容哈希漂移)\n1. eli5: ~/.agents/skills/eli5 (最新) vs ~/.claude/skills/eli5 (旧)\n2. browser-skill: ~/.agents/skills/browser-skill vs ~/.codex/skills/browser-skill\n3. typesafe-ai: ~/.codex/skills/typesafe-ai vs ~/.dsh/skills/typesafe-ai"
+        },
+        {
+          id: "rx-ai-overlap", ruleId: "AI-SEM-01", category: "prune", kindLabel: "AI 语义复诊",
+          aiOnly: true, resolved: false, scoreGain: 3, tokenSave: 640,
+          agents: ["Claude Code"], impactText: "省 640 tok", impactTone: "save",
+          title: "pptx 与 presentation 功能重叠 90%，存在隐形撞车",
+          eli5: "大白话：两个名字不同的技能其实都是做 PPT 幻灯片的。留着两个会让助手每次做演示文稿时犹豫选哪个，停用 presentation 最省心。",
+          primary: { type: "quarantine", label: "安全停用 presentation" },
+          secondary: { type: "reveal", label: "对比两个目录" },
+          qItems: [{ id: "q-pres", name: "presentation", agent: "Claude Code", path: "~/.claude/skills/presentation", savedTokens: 640, rxId: "rx-ai-overlap", skillIds: ["cc-pres"] }],
+          techDetail: "来源: BYOK 语义复诊 (仅发送脱敏名称与简介)\n重叠项: ~/.claude/skills/pptx vs ~/.claude/skills/presentation"
+        },
+        {
+          id: "rx-bloat-sec", ruleId: "TOK-02", category: "prune", kindLabel: "超胖技能",
+          aiOnly: false, resolved: false, scoreGain: 2, tokenSave: 580,
+          agents: ["Claude Code"], impactText: "展开耗 ~14k", impactTone: "save",
+          title: "超胖技能提醒：security-check 单篇达 42 KB（均值 13 倍）",
+          eli5: "大白话：这份说明书厚得像本小册子，一旦触发会瞬间吃掉一大块聊天记忆、拖慢回复。不常做安全审计建议先放进隔离区，要用再一键找回。",
+          primary: { type: "quarantine", label: "暂存隔离区" },
+          secondary: { type: "reveal", label: "查看文件" },
+          qItems: [{ id: "q-sec", name: "security-check (42 KB)", agent: "Claude Code", path: "~/.claude/skills/security-check", savedTokens: 580, rxId: "rx-bloat-sec", skillIds: ["cc-sec"] }],
+          techDetail: "规则: TOK-02 (SKILL.md > 12 KB)\n路径: ~/.claude/skills/security-check/SKILL.md (42,036 bytes)"
+        },
+        {
+          id: "rx-name-mismatch", ruleId: "HLT-01", category: "prune", kindLabel: "命名错位",
+          aiOnly: false, resolved: false, scoreGain: 2, tokenSave: 240,
+          agents: ["Codex"], impactText: "防命令失灵", impactTone: "save",
+          title: "目录名 taste-skill 与内部声明名不一致",
+          eli5: "大白话：门牌号写着 taste-skill，屋里名片写着 design-taste-frontend。不同助手按不同规矩找它，容易出现敲命令没反应的尴尬。",
+          primary: { type: "copy", label: "复制正确写法", copyText: "Codex: $design-taste-frontend | Claude: /taste-skill" },
+          secondary: { type: "quarantine", label: "暂时停用" },
+          qItems: [{ id: "q-taste", name: "taste-skill", agent: "Codex", path: "~/.codex/skills/taste-skill", savedTokens: 240, rxId: "rx-name-mismatch", skillIds: ["cx-taste"] }],
+          techDetail: "规则: HLT-01\n目录: ~/.codex/skills/taste-skill\n声明 name: design-taste-frontend"
+        }
+      ],
+      quarantine: [
+        {
+          id: "q-seed", name: "old-web-scraper (历史停用示例)", agent: "Claude Code",
+          path: "~/.claude/skills/old-web-scraper", savedTokens: 410,
+          rxId: null, skillIds: [], at: "昨天 21:14"
+        }
+      ]
+    };
+
+    let state = structuredClone(INITIAL_STATE);
+    let undoFn = null;
+    let toastTimer = null;
+
+    function fmt(n) { return n.toLocaleString("en-US"); }
+
+    // ---- Single Source of Truth Selector ----
+    function computeMetrics() {
+      const qSkillIds = new Set(state.quarantine.flatMap(q => q.skillIds || []));
+      const activeRx = state.prescriptions.filter(r => !r.resolved && (!r.aiOnly || state.aiEnabled));
+      const resolvedRx = state.prescriptions.filter(r => r.resolved);
+
+      const agents = state.agents.map(ag => {
+        const liveSkills = ag.skills.filter(s => !qSkillIds.has(s.id));
+        const trimTokens = liveSkills
+          .filter(s => s.trimmable && (!s.aiOnly || state.aiEnabled))
+          .reduce((sum, s) => sum + s.metaTokens, 0);
+        const keepSkillTokens = liveSkills
+          .filter(s => !(s.trimmable && (!s.aiOnly || state.aiEnabled)))
+          .reduce((sum, s) => sum + s.metaTokens, 0);
+        const totalTokens = ag.instrTokens + keepSkillTokens + trimTokens + ag.mcpTokens;
+
+        let skillCount = 0;
+        for (const s of liveSkills) {
+          const m = s.name.match(/(\d+)\s*技能/);
+          skillCount += m ? Number(m[1]) : 1;
+        }
+        return {
+          ...ag,
+          liveSkills,
+          keepTokens: ag.instrTokens + keepSkillTokens,
+          trimTokens,
+          totalTokens,
+          skillCount
+        };
+      }).sort((a, b) => b.totalTokens - a.totalTokens);
+
+      const totalTokens = agents.reduce((s, a) => s + a.totalTokens, 0);
+      const totalTrim = agents.reduce((s, a) => s + a.trimTokens, 0);
+      const totalSkills = agents.reduce((s, a) => s + a.skillCount, 0);
+      const totalMcp = agents.reduce((s, a) => s + a.mcpCount, 0);
+
+      const realizedTrim = state.quarantine
+        .filter(q => q.rxId !== null)
+        .reduce((s, q) => s + q.savedTokens, 0);
+      const allQuarantineSaved = state.quarantine.reduce((s, q) => s + q.savedTokens, 0);
+
+      const score = Math.min(98, state.baseScore + resolvedRx.reduce((s, r) => s + r.scoreGain, 0));
+      const targetScore = Math.min(98, score + activeRx.reduce((s, r) => s + r.scoreGain, 0));
+      const trimPct = totalTokens > 0 ? ((totalTrim / totalTokens) * 100).toFixed(1) : "0.0";
+
+      const counts = {
+        all: activeRx.length,
+        danger: activeRx.filter(r => r.category === "danger").length,
+        upgrade: activeRx.filter(r => r.category === "upgrade").length,
+        prune: activeRx.filter(r => r.category === "prune").length
+      };
+
+      return {
+        agents, activeRx, totalTokens, totalTrim, trimPct,
+        totalSkills, totalMcp, realizedTrim, allQuarantineSaved,
+        score, targetScore, counts
+      };
+    }
+
+    function renderAll() {
+      const m = computeMetrics();
+
+      // Left Rail Nav & Counts
+      document.getElementById("nav-count-report").textContent = String(m.counts.all);
+      document.getElementById("nav-count-bills").textContent = String(m.agents.length);
+      document.getElementById("nav-count-upgrades").textContent = String(m.counts.upgrade);
+      document.getElementById("nav-count-quarantine").textContent = String(state.quarantine.length);
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.setAttribute("aria-current", btn.dataset.nav === state.nav ? "page" : "false");
+      });
+      ["report", "bills", "upgrades", "quarantine"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", state.nav !== v);
+      });
+
+      // Rail Mini Agent List
+      document.getElementById("rail-agent-list").innerHTML = m.agents.map(ag => {
+        const dotColor = ag.trimTokens >= 2000 ? "var(--terra)" : ag.trimTokens > 0 ? "var(--amber)" : "var(--sage)";
+        return `
+          <button type="button" class="agent-mini" data-goto-bills="1">
+            <span class="agent-mini-left">
+              <span class="dot" style="background: ${dotColor}"></span>
+              <span class="agent-mini-name">${ag.name}</span>
+            </span>
+            <span>${fmt(ag.totalTokens)}</span>
+          </button>
+        `;
+      }).join("");
+
+      // Rail BYOK Status
+      const p = PROVIDERS[state.aiProvider];
+      document.getElementById("rail-ai-label").innerHTML = state.aiEnabled
+        ? `AI 复诊 · <strong>${p.model}</strong>`
+        : `AI 医生 · <strong>纯离线模式</strong>`;
+      const stEl = document.getElementById("rail-ai-state");
+      stEl.textContent = state.aiEnabled ? "已连接" : "去配置";
+      stEl.style.color = state.aiEnabled ? "var(--sage)" : "var(--ink-3)";
+
+      // Report Header
+      document.getElementById("metric-score").textContent = String(m.score);
+      const afterEl = document.getElementById("metric-score-after");
+      const hl = document.getElementById("report-headline");
+      const lead = document.getElementById("report-lead");
+
+      if (state.scanning) {
+        hl.innerHTML = `正在静默扫描本机 Agent 配置...`;
+        lead.textContent = `纯 Rust 引擎正在读取已安装的 8 大主流 Agent 目录与 MCP 配置，全程离线。`;
+        afterEl.textContent = `扫描进行中`;
+      } else if (m.counts.all === 0) {
+        hl.innerHTML = `本机多 Agent 环境已非常<span class="accent-good">清爽</span>`;
+        lead.textContent = `全部建议已处理完毕，每轮常驻额度降至 ${fmt(m.totalTokens)} Token（累计省下 ${fmt(m.realizedTrim)} Token / 轮）。原文件保留在安全隔离区，随时可还原。`;
+        afterEl.textContent = `已达最优状态`;
+      } else {
+        hl.innerHTML = m.totalTrim > 0
+          ? `你的多 Agent 环境可轻松减负 <span class="accent-num tabular">${m.trimPct}%</span>`
+          : `发现 <span class="accent-num tabular">${m.counts.all}</span> 项安全与配置建议`;
+        lead.textContent = `你还没开口发第一句话，本机 ${m.agents.length} 个 AI 助手每轮就要先花 ${fmt(m.totalTokens)} Token 读配置菜单。按下方简报处理后，每轮可再省下 ${fmt(m.totalTrim)} Token，原文件全程可一键还原。`;
+        afterEl.textContent = `瘦身后预计 ${m.targetScore} 分`;
+      }
+
+      // Figure 1 Bars
+      document.getElementById("legend-trim-total").textContent = m.totalTrim > 0
+        ? `可停用冗余 (-${fmt(m.totalTrim)})`
+        : `当前无多余冗余`;
+
+      const maxTok = Math.max(...m.agents.map(a => a.totalTokens), 1);
+      document.getElementById("figure-bars").innerHTML = m.agents.map(ag => {
+        const wKeep = (ag.keepTokens / maxTok) * 100;
+        const wMcp = (ag.mcpTokens / maxTok) * 100;
+        const wTrim = (ag.trimTokens / maxTok) * 100;
+        const rightHtml = ag.trimTokens > 0
+          ? `${fmt(ag.totalTokens)} <span class="trim-tag">-${fmt(ag.trimTokens)}</span>`
+          : `${fmt(ag.totalTokens)} tok`;
+        return `
+          <span class="ag-label">${ag.name}</span>
+          <div class="bar-track" role="img" aria-label="${ag.name} 每轮 ${ag.totalTokens} Token">
+            <div class="seg-keep" style="width:${wKeep.toFixed(1)}%"></div>
+            ${wMcp > 0 ? `<div class="seg-mcp" style="width:${wMcp.toFixed(1)}%"></div>` : ""}
+            ${wTrim > 0 ? `<div class="seg-trim" style="width:${wTrim.toFixed(1)}%"></div>` : ""}
+          </div>
+          <span class="ag-val">${rightHtml}</span>
+        `;
+      }).join("");
+
+      // Filter Strip
+      document.getElementById("f-all").textContent = String(m.counts.all);
+      document.getElementById("f-danger").textContent = String(m.counts.danger);
+      document.getElementById("f-upgrade").textContent = String(m.counts.upgrade);
+      document.getElementById("f-prune").textContent = String(m.counts.prune);
+      document.querySelectorAll("#filter-strip .filter-tab").forEach(btn => {
+        btn.setAttribute("aria-selected", String(btn.dataset.filter === state.filter));
+      });
+
+      renderFindings(m);
+      renderBills(m);
+      renderUpgrades(m);
+      renderQuarantine(m);
+      renderReportDialog(m);
+    }
+
+    function renderFindingRow(rx) {
+      const kindCls = rx.aiOnly ? "kind-ai" : `kind-${rx.category}`;
+      const btnCls = rx.category === "danger"
+        ? "btn-editorial-ghost btn-editorial-risk"
+        : (rx.primary.type === "quarantine" && rx.tokenSave >= 1000 ? "btn-editorial" : "btn-editorial-ghost");
+
+      const diagHtml = rx.diagram ? `
+        <div class="diagram-inline">
+          ${rx.diagram.grid9 ? `<div class="mini-grid-9" aria-hidden="true">${"<span></span>".repeat(9)}</div>` : ""}
+          <span class="diag-text">${rx.diagram.left}</span>
+          <svg width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h19M16 2l4 4-4 4" fill="none" stroke="var(--terra)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="diag-text"><strong>${rx.diagram.right}</strong> · ${rx.diagram.rightMeta}</span>
+        </div>
+      ` : "";
+
+      return `
+        <article class="finding-row">
+          <div class="kind-col ${kindCls}">
+            ${rx.kindLabel}
+            <span class="kind-sub">${rx.ruleId}</span>
+          </div>
+          <div class="finding-main">
+            <h3>${rx.title}</h3>
+            <div class="finding-meta">涉及：${rx.agents.join(" · ")}</div>
+            <p class="finding-eli5">${rx.eli5}</p>
+            ${diagHtml}
+            <details class="tech-details">
+              <summary>查看路径与检查依据</summary>
+              <div class="tech-body">${rx.techDetail}</div>
+            </details>
+          </div>
+          <div class="finding-action-col">
+            <span class="impact-caption tabular ${rx.impactTone}">${rx.impactText}</span>
+            <button type="button" class="${btnCls}" data-rx-action="${rx.primary.type}" data-rx-id="${rx.id}">${rx.primary.label}</button>
+            ${rx.secondary ? `<button type="button" class="btn-text" data-rx-action="${rx.secondary.type}" data-rx-id="${rx.id}">${rx.secondary.label}</button>` : ""}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFindings(m) {
+      const box = document.getElementById("findings-list");
+      if (state.scanning) {
+        box.innerHTML = `<div class="state-panel"><h2>正在扫描本机多 Agent 配置</h2><p>读取 Antigravity、Claude Code、Codex、Grok Build、DeepSeek Harness 等目录，计算常驻上下文账单并运行 12 条本地静态体检规则。</p></div>`;
+        return;
+      }
+      const list = state.filter === "all" ? m.activeRx : m.activeRx.filter(r => r.category === state.filter);
+      if (list.length === 0) {
+        box.innerHTML = `<div class="state-panel"><h2>这一分类已全部清理完成</h2><p>当前没有待处理的风险或冗余。可前往左侧「Agent 账单」查看实时开销，或点击「导出简报」留档。</p><button type="button" class="btn-editorial" data-goto-bills="1">查看 Agent 账单</button></div>`;
+        return;
+      }
+      box.innerHTML = list.map(renderFindingRow).join("");
+    }
+
+    function renderBills(m) {
+      document.getElementById("bills-ag-count").textContent = String(m.agents.length);
+      document.getElementById("bills-asset-count").textContent = `${m.totalSkills} 技能 · ${m.totalMcp} MCP`;
+      document.getElementById("bills-total-tok").textContent = fmt(m.totalTokens);
+
+      const maxTok = Math.max(...m.agents.map(a => a.totalTokens), 1);
+      document.getElementById("bills-cards").innerHTML = m.agents.map((ag, idx) => {
+        const wKeep = (ag.keepTokens / maxTok) * 100;
+        const wMcp = (ag.mcpTokens / maxTok) * 100;
+        const wTrim = (ag.trimTokens / maxTok) * 100;
+
+        const rows = ag.liveSkills.map(s => {
+          const isTrim = s.trimmable && (!s.aiOnly || state.aiEnabled);
+          return `
+            <tr>
+              <td style="font-weight: 600;">${s.name}</td>
+              <td style="color: var(--ink-2);">${s.note}</td>
+              <td class="tabular">${fmt(s.metaTokens)} tok</td>
+              <td style="font-weight: 600; color: ${isTrim ? "var(--terra)" : "var(--sage)"};">${isTrim ? "建议瘦身" : "健康"}</td>
+              <td style="text-align: right;">${isTrim && s.rxId ? `<button type="button" class="btn-text" data-jump-report="1">去简报处理</button>` : `<span style="color: var(--ink-3); font-size: 12px;">保留</span>`}</td>
+            </tr>
+          `;
+        }).join("");
+
+        return `
+          <article class="bill-card">
+            <div class="bill-card-top">
+              <div>
+                <div class="bill-ag-name">${ag.name}</div>
+                <div class="bill-ag-path">${ag.path}</div>
+              </div>
+              <div class="bill-bar-slot">
+                <div class="bar-track">
+                  <div class="seg-keep" style="width:${wKeep.toFixed(1)}%"></div>
+                  ${wMcp > 0 ? `<div class="seg-mcp" style="width:${wMcp.toFixed(1)}%"></div>` : ""}
+                  ${wTrim > 0 ? `<div class="seg-trim" style="width:${wTrim.toFixed(1)}%"></div>` : ""}
+                </div>
+                <div style="margin-top: 6px; font-size: 12px; color: var(--ink-3);" class="tabular">
+                  指令与核心 ${fmt(ag.keepTokens)} · MCP ${fmt(ag.mcpTokens)}${ag.trimTokens > 0 ? ` · <span style="color:var(--terra);font-weight:600;">可省 ${fmt(ag.trimTokens)}</span>` : ""}
+                </div>
+              </div>
+              <div style="text-align: right;" class="tabular">
+                <div style="font-family: var(--font-serif); font-size: 20px; font-weight: 600;">${fmt(ag.totalTokens)}</div>
+                <div style="font-size: 12px; color: var(--ink-3);">${ag.skillCount} 技能 · ${ag.mcpCount} MCP</div>
+              </div>
+            </div>
+            <details class="tech-details" ${idx === 1 ? "open" : ""}>
+              <summary>展开 ${ag.name} 资产明细 (${ag.liveSkills.length} 组)</summary>
+              <table class="asset-table">
+                <thead><tr><th>技能 / 插件</th><th>说明</th><th>清单税</th><th>状态</th><th style="text-align:right;">操作</th></tr></thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </details>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderUpgrades(m) {
+      const ups = m.activeRx.filter(r => r.category === "upgrade");
+      document.getElementById("upgrades-list").innerHTML = ups.length
+        ? ups.map(renderFindingRow).join("")
+        : `<div class="state-panel"><h2>所有已发现的官方替代升级均已处理</h2><p>当前未检测到落后于官方维护版本的社区或散装技能。</p></div>`;
+    }
+
+    function renderQuarantine(m) {
+      document.getElementById("q-saved-total").textContent = fmt(m.allQuarantineSaved);
+      const box = document.getElementById("quarantine-cards");
+      if (state.quarantine.length === 0) {
+        box.innerHTML = `<div class="state-panel"><h2>安全隔离区目前是空的</h2><p>你在体检简报中点击「安全停用」的技能会暂存在这里，随时可无损恢复。</p></div>`;
+        return;
+      }
+      box.innerHTML = state.quarantine.map(q => `
+        <article class="q-card">
+          <div style="min-width: 0;">
+            <div style="font-weight: 650; font-size: 14.5px;">${q.name}</div>
+            <div class="q-card-path">${q.agent} · ${q.path}</div>
+            <div style="font-size: 12px; color: var(--ink-3); margin-top: 4px;">移入时间：${q.at} · <span style="color: var(--sage); font-weight: 600;" class="tabular">每轮省 ${fmt(q.savedTokens)} Token</span></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+            <button type="button" class="btn-editorial" data-restore-id="${q.id}">一键还原</button>
+            <button type="button" class="btn-text" data-purge-id="${q.id}">彻底移除</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderReportDialog(m) {
+      document.getElementById("rep-score").textContent = `${state.baseScore} → ${m.score}`;
+      document.getElementById("rep-saved").textContent = `${fmt(m.realizedTrim)} tok`;
+      document.getElementById("rep-quarantined").textContent = `${state.quarantine.length} 项`;
+      document.getElementById("rep-markdown").textContent = [
+        `# AgentSense 本地多 Agent 体检简报`,
+        ``,
+        `- 健康分：${state.baseScore} -> ${m.score} / 100`,
+        `- 已检测 Agent (${m.agents.length})：${m.agents.map(a => a.name).join("、")}`,
+        `- 每轮常驻 Token 税：${fmt(m.totalTokens)} tok（已省 ${fmt(m.realizedTrim)}，还可省 ${fmt(m.totalTrim)}）`,
+        `- 安全隔离归档：${state.quarantine.length} 项`,
+        ``,
+        `## 各 Agent 每轮账单`,
+        ...m.agents.map(a => `- **${a.name}**：${fmt(a.totalTokens)} tok/轮 (${a.skillCount} 技能, ${a.mcpCount} MCP)`)
+      ].join("\n");
+    }
+
+    // ---- Interactions ----
+    function showToast(msg, canUndo) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast-undo").classList.toggle("hidden", !canUndo);
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 4200);
+    }
+
+    function quarantineRx(rxId) {
+      const rx = state.prescriptions.find(r => r.id === rxId);
+      if (!rx || rx.resolved) return;
+      rx.resolved = true;
+      const added = (rx.qItems || []).map(i => ({ ...i, at: "刚刚" }));
+      state.quarantine.unshift(...added);
+      undoFn = () => {
+        rx.resolved = false;
+        const ids = new Set(added.map(a => a.id));
+        state.quarantine = state.quarantine.filter(q => !ids.has(q.id));
+        renderAll();
+      };
+      renderAll();
+      showToast(`已安全停用并移入隔离区，每轮省下 ${fmt(rx.tokenSave)} Token`, true);
+    }
+
+    function restoreItem(qId) {
+      const item = state.quarantine.find(q => q.id === qId);
+      if (!item) return;
+      state.quarantine = state.quarantine.filter(q => q.id !== qId);
+      if (item.rxId) {
+        const rx = state.prescriptions.find(r => r.id === item.rxId);
+        if (rx) rx.resolved = false;
+      }
+      renderAll();
+      showToast(`已将「${item.name}」无损还原回原位置`, false);
+    }
+
+    function purgeItem(qId) {
+      const item = state.quarantine.find(q => q.id === qId);
+      if (!item) return;
+      state.quarantine = state.quarantine.filter(q => q.id !== qId);
+      renderAll();
+      showToast(`已彻底清理「${item.name}」`, false);
+    }
+
+    // Dialog helpers with Safari/WKWebView fallback
+    function openDialog(id) {
+      const dlg = document.getElementById(id);
+      if (!dlg || dlg.open) return;
+      document.getElementById("toast")?.classList.remove("show");
+      dlg.removeAttribute("data-closing");
+      dlg.showModal();
+      dlg.querySelector("h2[tabindex='-1']")?.focus({ preventScroll: true });
+    }
+
+    async function closeDialog(id) {
+      const dlg = typeof id === "string" ? document.getElementById(id) : id;
+      if (!dlg || !dlg.open) return;
+      if (!window.CSS?.supports?.("overlay", "auto")) {
+        dlg.setAttribute("data-closing", "");
+        const anims = dlg.getAnimations({ subtree: true });
+        if (anims.length) await Promise.race([Promise.allSettled(anims.map(a => a.finished)), new Promise(r => setTimeout(r, 240))]);
+        dlg.removeAttribute("data-closing");
+      }
+      dlg.close();
+    }
+
+    document.querySelectorAll("dialog[closedby='any']").forEach(dlg => {
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        dlg.addEventListener("click", e => {
+          if (e.target !== dlg) return;
+          const r = dlg.getBoundingClientRect();
+          if (!(r.top <= e.clientY && e.clientY <= r.bottom && r.left <= e.clientX && e.clientX <= r.right)) closeDialog(dlg);
+        });
+      }
+    });
+
+    function applyThemeChoice(choice) {
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      if (choice === "light" || choice === "dark") {
+        meta.content = choice;
+        try { localStorage.setItem("agentsense-color-scheme", choice); } catch (_) {}
+      } else {
+        meta.content = "light dark";
+        try { localStorage.removeItem("agentsense-color-scheme"); } catch (_) {}
+      }
+      document.querySelectorAll("#theme-controls .pref-tab-btn").forEach(b => {
+        b.setAttribute("aria-checked", String(b.dataset.themeChoice === choice));
+      });
+    }
+
+    // Event Delegation
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.nav = btn.dataset.nav; renderAll(); window.scrollTo(0, 0); });
+    });
+
+    document.querySelectorAll("#filter-strip .filter-tab").forEach(btn => {
+      btn.addEventListener("click", () => { state.filter = btn.dataset.filter; renderAll(); });
+    });
+
+    document.getElementById("btn-rail-ai").addEventListener("click", () => openDialog("dialog-prefs"));
+    document.getElementById("btn-prefs").addEventListener("click", () => openDialog("dialog-prefs"));
+    document.getElementById("btn-export").addEventListener("click", () => openDialog("dialog-report"));
+
+    document.getElementById("btn-rescan").addEventListener("click", () => {
+      state.scanning = true;
+      renderAll();
+      setTimeout(() => {
+        state.scanning = false;
+        renderAll();
+        showToast("纯 Rust 本地体检完成（耗时 0.38 秒）", false);
+      }, 950);
+    });
+
+    document.body.addEventListener("click", e => {
+      const closeBtn = e.target.closest("[data-close-dialog]");
+      if (closeBtn) return closeDialog(closeBtn.dataset.closeDialog);
+
+      if (e.target.closest("[data-goto-bills]")) {
+        state.nav = "bills"; renderAll(); window.scrollTo(0, 0); return;
+      }
+      if (e.target.closest("[data-jump-report]")) {
+        state.nav = "report"; state.filter = "all"; renderAll(); window.scrollTo(0, 0); return;
+      }
+
+      const rxBtn = e.target.closest("[data-rx-action]");
+      if (rxBtn) {
+        const action = rxBtn.dataset.rxAction;
+        const rx = state.prescriptions.find(r => r.id === rxBtn.dataset.rxId);
+        if (!rx) return;
+        if (action === "quarantine") quarantineRx(rx.id);
+        else if (action === "copy") {
+          const text = (rx.primary.type === "copy" ? rx.primary.copyText : rx.secondary?.copyText) || "";
+          navigator.clipboard?.writeText(text).catch(() => {});
+          const old = rxBtn.textContent;
+          rxBtn.textContent = "已复制 ✓";
+          setTimeout(() => { rxBtn.textContent = old; }, 1500);
+          showToast("已复制到剪贴板", false);
+        } else if (action === "reveal") {
+          showToast("已在 Finder 中高亮打开配置文件位置", false);
+        }
+        return;
+      }
+
+      const rBtn = e.target.closest("[data-restore-id]");
+      if (rBtn) return restoreItem(rBtn.dataset.restoreId);
+      const pBtn = e.target.closest("[data-purge-id]");
+      if (pBtn) return purgeItem(pBtn.dataset.purgeId);
+    });
+
+    document.getElementById("toast-undo").addEventListener("click", () => {
+      if (undoFn) { undoFn(); undoFn = null; document.getElementById("toast").classList.remove("show"); }
+    });
+
+    document.querySelectorAll("[data-pref-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.prefTab;
+        document.querySelectorAll("[data-pref-tab]").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+        ["byok", "appearance", "rules"].forEach(k => document.getElementById(`pref-panel-${k}`).classList.toggle("hidden", k !== t));
+      });
+    });
+
+    document.querySelectorAll("#provider-grid .provider-opt").forEach(opt => {
+      opt.addEventListener("click", () => {
+        const key = opt.dataset.provider;
+        state.aiProvider = key;
+        const p = PROVIDERS[key];
+        document.querySelectorAll("#provider-grid .provider-opt").forEach(o => o.setAttribute("aria-checked", String(o === opt)));
+        document.getElementById("input-endpoint").value = p.endpoint;
+        const kInput = document.getElementById("input-apikey");
+        kInput.disabled = !p.needKey;
+        if (!p.needKey) kInput.value = "";
+      });
+    });
+
+    document.getElementById("btn-save-prefs").addEventListener("click", () => {
+      state.aiEnabled = true;
+      closeDialog("dialog-prefs");
+      renderAll();
+      showToast(`已保存设置 · AI 医生 (${PROVIDERS[state.aiProvider].model}) 就绪`, false);
+    });
+
+    document.getElementById("btn-toggle-ai-off").addEventListener("click", () => {
+      state.aiEnabled = false;
+      closeDialog("dialog-prefs");
+      renderAll();
+      showToast("已切换至纯离线本地体检模式", false);
+    });
+
+    document.querySelectorAll("#theme-controls .pref-tab-btn").forEach(b => {
+      b.addEventListener("click", () => applyThemeChoice(b.dataset.themeChoice));
+    });
+
+    document.getElementById("btn-check-rules").addEventListener("click", () => {
+      showToast("开源规则表已是最新 (2026.12.06 · 48 组官方映射)", false);
+    });
+
+    document.getElementById("btn-copy-report").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("rep-markdown").textContent).catch(() => {});
+      showToast("Markdown 体检简报已复制到剪贴板", false);
+    });
+
+    window.addEventListener("keydown", e => {
+      if ((e.metaKey || e.ctrlKey) && e.key === ",") { e.preventDefault(); openDialog("dialog-prefs"); }
+    });
+
+    // URL Query Deep-Link Init for Deterministic Multi-State Verification
+    (function init() {
+      const q = new URLSearchParams(location.search);
+      const qTheme = q.get("theme");
+      if (qTheme === "light" || qTheme === "dark") applyThemeChoice(qTheme);
+      else {
+        const stored = localStorage.getItem("agentsense-color-scheme");
+        applyThemeChoice(stored === "light" || stored === "dark" ? stored : "system");
+      }
+      if (q.get("ai") === "0") state.aiEnabled = false;
+      const qNav = q.get("nav");
+      if (["report", "bills", "upgrades", "quarantine"].includes(qNav)) state.nav = qNav;
+      if (q.get("state") === "healthy") {
+        state.prescriptions.forEach(r => {
+          r.resolved = true;
+          if (r.qItems) state.quarantine.unshift(...r.qItems.map(i => ({ ...i, at: "刚刚" })));
+        });
+      }
+      renderAll();
+      if (q.get("dialog") === "prefs") openDialog("dialog-prefs");
+      if (q.get("dialog") === "report") openDialog("dialog-report");
+    })();
+  </script>
+</body>
+</html>

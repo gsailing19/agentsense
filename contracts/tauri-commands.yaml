@@ -1,0 +1,495 @@
+# AgentSense v2 Tauri Command Contract
+# =====================================
+# Single source of truth for all Tauri command signatures, cross-IPC
+# shared types, and event payloads. Edit this file first, then run:
+#   npx tsx scripts/generate-from-contract.ts
+#   bash scripts/check_contract.sh
+#
+# Type syntax:
+#   string           required string
+#   string?          optional string (Option<String> / string | undefined)
+#     values: [...]    restrict string to union literal type (TS only; Rust keeps String + doc)
+#   number           required integer (i64 / number)
+#   number?          optional integer (Option<i64> / number | undefined)
+#   boolean          required boolean
+#   TypeName         reference to another PascalCase alphabetic type defined in this file
+#   TypeName[]       array of TypeName (Vec<TypeName> / TypeName[])
+#   void             no return value (Result<(), String>)
+
+types:
+  SkillBillItem:
+    fields:
+      - name: id
+        type: string
+      - name: agent_id
+        type: string
+      - name: name
+        type: string
+      - name: dir_name
+        type: string
+      - name: description
+        type: string
+      - name: path
+        type: string
+      - name: source_tier
+        type: string
+        values: [user, plugin, builtin, shared]
+      - name: scope
+        type: string
+        values: [global, project]
+      - name: project_name
+        type: string?
+      - name: is_symlink
+        type: boolean
+      - name: symlink_broken
+        type: boolean
+      - name: meta_tokens
+        type: number
+      - name: body_bytes
+        type: number
+      - name: content_hash
+        type: string
+      - name: trimmable
+        type: boolean
+      - name: status_note
+        type: string
+      - name: prescription_id
+        type: string?
+
+  McpBillItem:
+    fields:
+      - name: id
+        type: string
+      - name: agent_id
+        type: string
+      - name: name
+        type: string
+      - name: config_path
+        type: string
+      - name: command
+        type: string
+      - name: args
+        type: string[]
+      - name: estimated_tokens
+        type: number
+      - name: has_secret_risk
+        type: boolean
+      - name: unpinned_dynamic
+        type: boolean
+
+  InstructionFileItem:
+    fields:
+      - name: agent_id
+        type: string
+      - name: path
+        type: string
+      - name: scope
+        type: string
+        values: [global, project]
+      - name: bytes
+        type: number
+      - name: estimated_tokens
+        type: number
+
+  AgentBill:
+    fields:
+      - name: id
+        type: string
+      - name: display_name
+        type: string
+      - name: display_root
+        type: string
+      - name: kind
+        type: string
+        values: [mainstream, harness, shared_standard]
+      - name: instruction_tokens
+        type: number
+      - name: skill_meta_tokens
+        type: number
+      - name: mcp_tokens
+        type: number
+      - name: mcp_count
+        type: number
+      - name: skill_count
+        type: number
+      - name: instruction_files
+        type: InstructionFileItem[]
+      - name: skills
+        type: SkillBillItem[]
+      - name: mcp_servers
+        type: McpBillItem[]
+
+  PrescriptionAction:
+    fields:
+      - name: action_type
+        type: string
+        values: [quarantine, copy, reveal]
+      - name: label
+        type: string
+      - name: copy_text
+        type: string?
+      - name: target_paths
+        type: string[]
+
+  UpgradeDiagram:
+    fields:
+      - name: grid_compact
+        type: boolean
+      - name: left_label
+        type: string
+      - name: right_title
+        type: string
+      - name: right_meta
+        type: string
+
+  PrescriptionItem:
+    fields:
+      - name: id
+        type: string
+      - name: rule_id
+        type: string
+      - name: category
+        type: string
+        values: [danger, upgrade, prune]
+      - name: severity
+        type: string
+        values: [high, medium, info]
+      - name: kind_label
+        type: string
+      - name: source
+        type: string
+        values: [static_rule, curated_upgrade, byok_ai]
+      - name: title
+        type: string
+      - name: eli5
+        type: string
+      - name: agents
+        type: string[]
+      - name: impact_text
+        type: string
+      - name: impact_tone
+        type: string
+        values: [risk, upgrade, save]
+      - name: score_gain
+        type: number
+      - name: token_save
+        type: number
+      - name: affected_skill_ids
+        type: string[]
+      - name: target_paths
+        type: string[]
+      - name: tech_detail
+        type: string
+      - name: diagram
+        type: UpgradeDiagram?
+      - name: primary_action
+        type: PrescriptionAction
+      - name: secondary_action
+        type: PrescriptionAction?
+
+  CheckupError:
+    fields:
+      - name: agent_id
+        type: string
+      - name: path
+        type: string
+      - name: message
+        type: string
+
+  CheckupReport:
+    fields:
+      - name: schema_version
+        type: string
+      - name: scanned_at
+        type: string
+      - name: duration_ms
+        type: number
+      - name: scan_root
+        type: string
+      - name: base_score
+        type: number
+      - name: agents
+        type: AgentBill[]
+      - name: prescriptions
+        type: PrescriptionItem[]
+      - name: scan_errors
+        type: CheckupError[]
+      - name: curated_rules_version
+        type: string
+      - name: locale
+        type: string?
+
+  QuarantineRequest:
+    fields:
+      - name: prescription_id
+        type: string?
+      - name: display_name
+        type: string
+      - name: agent_name
+        type: string
+      - name: source_paths
+        type: string[]
+      - name: skill_ids
+        type: string[]
+      - name: saved_tokens
+        type: number
+
+  QuarantineRecord:
+    fields:
+      - name: id
+        type: string
+      - name: prescription_id
+        type: string?
+      - name: display_name
+        type: string
+      - name: agent_name
+        type: string
+      - name: original_paths
+        type: string[]
+      - name: quarantined_paths
+        type: string[]
+      - name: skill_ids
+        type: string[]
+      - name: saved_tokens
+        type: number
+      - name: quarantined_at
+        type: string
+
+  ByokConfig:
+    fields:
+      - name: enabled
+        type: boolean
+      - name: provider
+        type: string
+        values: [xai, gemini, deepseek, openai, anthropic, ollama, custom]
+      - name: model
+        type: string
+      - name: endpoint
+        type: string
+      - name: has_api_key
+        type: boolean
+      - name: api_key_hint
+        type: string?
+
+  SaveByokConfigRequest:
+    fields:
+      - name: enabled
+        type: boolean
+      - name: provider
+        type: string
+        values: [xai, gemini, deepseek, openai, anthropic, ollama, custom]
+      - name: model
+        type: string
+      - name: endpoint
+        type: string
+      - name: api_key
+        type: string?
+
+  ByokTestResult:
+    fields:
+      - name: ok
+        type: boolean
+      - name: provider
+        type: string
+      - name: model
+        type: string
+      - name: latency_ms
+        type: number
+      - name: message
+        type: string
+
+  ByokPayloadPreview:
+    fields:
+      - name: provider
+        type: string
+      - name: model
+        type: string
+      - name: local_only
+        type: boolean
+      - name: estimated_prompt_tokens
+        type: number
+      - name: redacted_json
+        type: string
+
+  ByokDiagnosisResult:
+    fields:
+      - name: provider
+        type: string
+      - name: model
+        type: string
+      - name: generated_at
+        type: string
+      - name: summary_eli5
+        type: string
+      - name: prescriptions
+        type: PrescriptionItem[]
+
+  CuratedRulesInfo:
+    fields:
+      - name: version
+        type: string
+      - name: mapping_count
+        type: number
+      - name: static_rule_count
+        type: number
+      - name: source
+        type: string
+        values: [builtin, cached_remote]
+      - name: last_updated_at
+        type: string?
+
+  ProxyState:
+    fields:
+      - name: proxy_url
+        type: string?
+      - name: proxy_type
+        type: string?
+      - name: port
+        type: number?
+      - name: verified
+        type: boolean
+      - name: method
+        type: string?
+
+  CheckupProgressEvent:
+    fields:
+      - name: phase
+        type: string
+        values: [detecting, scanning, auditing, saving, done, error]
+      - name: agent_id
+        type: string?
+      - name: detail
+        type: string
+      - name: completed
+        type: number
+      - name: total
+        type: number
+
+commands:
+  run_checkup:
+    params:
+      - name: scan_root
+        type: string?
+      - name: locale
+        type: string?
+    returns: CheckupReport
+
+  load_checkup:
+    params: []
+    returns: CheckupReport?
+
+  cancel_checkup:
+    params: []
+    returns: void
+
+  list_quarantine:
+    params: []
+    returns: QuarantineRecord[]
+
+  quarantine_item:
+    params:
+      - name: req
+        type: QuarantineRequest
+    returns: QuarantineRecord
+
+  restore_quarantine_item:
+    params:
+      - name: quarantine_id
+        type: string
+    returns: QuarantineRecord
+
+  purge_quarantine_item:
+    params:
+      - name: quarantine_id
+        type: string
+    returns: void
+
+  reveal_in_finder:
+    params:
+      - name: path
+        type: string
+    returns: void
+
+  get_byok_config:
+    params: []
+    returns: ByokConfig
+
+  save_byok_config:
+    params:
+      - name: req
+        type: SaveByokConfigRequest
+    returns: ByokConfig
+
+  delete_byok_key:
+    params:
+      - name: provider
+        type: string
+    returns: ByokConfig
+
+  test_byok_connection:
+    params:
+      - name: req
+        type: SaveByokConfigRequest
+      - name: locale
+        type: string?
+    returns: ByokTestResult
+
+  preview_byok_payload:
+    params:
+      - name: locale
+        type: string?
+    returns: ByokPayloadPreview
+
+  run_byok_diagnosis:
+    params:
+      - name: locale
+        type: string?
+    returns: ByokDiagnosisResult
+
+  get_curated_rules_info:
+    params: []
+    returns: CuratedRulesInfo
+
+  refresh_curated_rules:
+    params: []
+    returns: CuratedRulesInfo
+
+  get_app_config:
+    params:
+      - name: key
+        type: string
+    returns: string?
+
+  set_app_config:
+    params:
+      - name: key
+        type: string
+      - name: value
+        type: string
+    returns: void
+
+  sync_native_menu:
+    params:
+      - name: locale
+        type: string
+    returns: void
+
+  get_proxy_state:
+    params: []
+    returns: ProxyState
+
+events:
+  "checkup:progress":
+    type: CheckupProgressEvent
+  "checkup:complete":
+    type: CheckupReport
+  "proxy:state-changed":
+    type: ProxyState
+  "menu:run-checkup":
+    type: void
+  "menu:open-prefs":
+    type: void
+  "menu:open-about":
+    type: void
+  "menu:switch-view":
+    type: string

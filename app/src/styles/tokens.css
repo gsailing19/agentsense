@@ -1,0 +1,59 @@
+/* AgentSense v2 Design Tokens (DESIGN_v2.md — Anthropic Editorial Warmth) */
+
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  --font-sans: "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-serif: "New York", "Iowan Old Style", Georgia, "Source Han Sans SC", serif;
+  --font-mono: "SF Mono", SFMono-Regular, ui-monospace, Menlo, monospace;
+
+  --bg-paper: light-dark(#FAF8F4, #161513);
+  --bg-rail: light-dark(#F2EFE7, #1E1C19);
+  --bg-card: light-dark(#FFFFFF, #23211E);
+  --bg-tint: light-dark(#F6F3EB, #2B2824);
+  --bg-code: light-dark(#F3EFE6, #1B1917);
+
+  --ink-1: light-dark(#1A1918, #F3EFE8);
+  --ink-2: light-dark(#57534C, #B6AFA5);
+  --ink-3: light-dark(#857F75, #8C857B);
+
+  --line: light-dark(#E5E0D5, rgba(243, 239, 232, 0.10));
+  --line-strong: light-dark(#D6CFC2, rgba(243, 239, 232, 0.18));
+
+  --btn-primary-bg: light-dark(#1A1918, #F3EFE8);
+  --btn-primary-fg: light-dark(#FAF8F4, #161513);
+  --btn-primary-hover: light-dark(#32302D, #E2DDD3);
+
+  --terra: light-dark(#C85F3B, #E5825E);
+  --terra-soft: light-dark(#FBECE6, rgba(229, 130, 94, 0.16));
+  --terra-stripe-a: light-dark(#C85F3B, #E5825E);
+  --terra-stripe-b: light-dark(#EBB6A3, #5E3427);
+
+  --sage: light-dark(#2D6A4F, #57C492);
+  --sage-soft: light-dark(#E9F3EE, rgba(87, 196, 146, 0.14));
+  --crimson: light-dark(#B4372A, #F07569);
+  --crimson-border: light-dark(#E8C0BB, rgba(240, 117, 105, 0.35));
+  --amber: light-dark(#A6631B, #E9A94E);
+
+  --bar-keep: light-dark(#3D3B37, #CBC4B8);
+  --bar-mcp: light-dark(#9E978B, #756F65);
+
+  --shadow-subtle: light-dark(0 1px 2px rgba(26, 25, 24, 0.05), 0 1px 3px rgba(0, 0, 0, 0.32));
+  --shadow-float: light-dark(0 18px 44px rgba(26, 25, 24, 0.15), 0 22px 52px rgba(0, 0, 0, 0.6));
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

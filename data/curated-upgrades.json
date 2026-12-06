@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "version": "2026.12.06",
+  "updated_at": "2026-12-06T00:00:00Z",
+  "description": "AgentSense v2 open-source curated registry mapping community/standalone skills to official vendor plugins or maintained replacements.",
+  "upgrades": [
+    {
+      "id": "anthropic-official-pdf",
+      "match_names": ["pdf", "pdf-reader", "pdf-extract"],
+      "official_name": "anthropics/skills · pdf",
+      "official_name_en": "anthropics/skills · pdf",
+      "vendor": "Anthropic",
+      "official_plugin_hint": "anthropic-agent-skills",
+      "reason_eli5": "社区旧版往往缺少复杂表格与表单修复，Anthropic 官方现已持续维护正式版 PDF 技能，建议换装官方版后停用散装旧版。",
+      "reason_eli5_en": "Anthropic maintains an official PDF skill with reliable table and form handling. Switch to it and disable the standalone copy.",
+      "install_commands": {
+        "claude": "claude plugin install pdf@anthropic-agent-skills",
+        "default": "参考 https://github.com/anthropics/skills 安装官方 pdf 技能"
+      },
+      "install_commands_en": {
+        "claude": "claude plugin install pdf@anthropic-agent-skills",
+        "default": "Install the official pdf skill from https://github.com/anthropics/skills"
+      },
+      "docs_url": "https://github.com/anthropics/skills"
+    },
+    {
+      "id": "anthropic-official-docx",
+      "match_names": ["docx", "word-doc", "docx-generator"],
+      "official_name": "anthropics/skills · docx",
+      "official_name_en": "anthropics/skills · docx",
+      "vendor": "Anthropic",
+      "official_plugin_hint": "anthropic-agent-skills",
+      "reason_eli5": "Anthropic 官方维护的 docx 技能对样式、修订批注和版式兼容性更稳，优先使用官方版本替代散装拷贝。",
+      "reason_eli5_en": "Anthropic's official docx skill handles styles, comments, and tracked changes cleanly. Prefer it over loose copies.",
+      "install_commands": {
+        "claude": "claude plugin install docx@anthropic-agent-skills",
+        "default": "参考 https://github.com/anthropics/skills 安装官方 docx 技能"
+      },
+      "install_commands_en": {
+        "claude": "claude plugin install docx@anthropic-agent-skills",
+        "default": "Install the official docx skill from https://github.com/anthropics/skills"
+      },
+      "docs_url": "https://github.com/anthropics/skills"
+    },
+    {
+      "id": "anthropic-official-pptx",
+      "match_names": ["pptx", "slides-maker", "ppt-generator"],
+      "official_name": "anthropics/skills · pptx",
+      "official_name_en": "anthropics/skills · pptx",
+      "vendor": "Anthropic",
+      "official_plugin_hint": "anthropic-agent-skills",
+      "reason_eli5": "Anthropic 官方 pptx 技能自带视觉自检流程，比老旧社区版更少出现文字重叠与版面错位。",
+      "reason_eli5_en": "Anthropic's official pptx skill includes visual checks to prevent overlapping text and broken slide layouts.",
+      "install_commands": {
+        "claude": "claude plugin install pptx@anthropic-agent-skills",
+        "default": "参考 https://github.com/anthropics/skills 安装官方 pptx 技能"
+      },
+      "install_commands_en": {
+        "claude": "claude plugin install pptx@anthropic-agent-skills",
+        "default": "Install the official pptx skill from https://github.com/anthropics/skills"
+      },
+      "docs_url": "https://github.com/anthropics/skills"
+    },
+    {
+      "id": "anthropic-official-xlsx",
+      "match_names": ["xlsx", "excel-helper"],
+      "official_name": "anthropics/skills · xlsx",
+      "official_name_en": "anthropics/skills · xlsx",
+      "vendor": "Anthropic",
+      "official_plugin_hint": "anthropic-agent-skills",
+      "reason_eli5": "Anthropic 官方 xlsx 技能规范处理公式重算与单元格格式，避免社区旧脚本写坏公式。",
+      "reason_eli5_en": "Anthropic's official xlsx skill preserves formulas and cell formatting better than older community scripts.",
+      "install_commands": {
+        "claude": "claude plugin install xlsx@anthropic-agent-skills",
+        "default": "参考 https://github.com/anthropics/skills 安装官方 xlsx 技能"
+      },
+      "install_commands_en": {
+        "claude": "claude plugin install xlsx@anthropic-agent-skills",
+        "default": "Install the official xlsx skill from https://github.com/anthropics/skills"
+      },
+      "docs_url": "https://github.com/anthropics/skills"
+    },
+    {
+      "id": "cloudflare-official-plugin",
+      "match_names": [
+        "cloudflare",
+        "wrangler",
+        "cf-cli",
+        "agents-sdk",
+        "artifacts",
+        "basin",
+        "cloudflare-app-bootstrap",
+        "cloudflare-email-service",
+        "cloudflare-one",
+        "cloudflare-one-migrations",
+        "durable-objects",
+        "flagship",
+        "frameworks-on-cloudflare",
+        "gateway-workers",
+        "k2",
+        "nextjs-on-cloudflare",
+        "sandbox-stable",
+        "sandbox-next",
+        "sandbox-migrate-to-next",
+        "turnstile-spin",
+        "web-perf",
+        "workers-best-practices",
+        "workers-development",
+        "workers-profiling"
+      ],
+      "official_name": "Cloudflare 官方插件集",
+      "official_name_en": "Cloudflare Official Plugin",
+      "vendor": "Cloudflare",
+      "official_plugin_hint": "cloudflare",
+      "reason_eli5": "Cloudflare 已提供统一维护的官方插件集（涵盖 Workers、Wrangler、Agents SDK 等），比手动散装拷贝更新及时且少踩过时 API 坑。",
+      "reason_eli5_en": "Cloudflare ships a single maintained plugin covering Workers, Wrangler, and Agents SDK—staying current without manual copies.",
+      "install_commands": {
+        "claude": "claude plugin install cloudflare@cloudflare",
+        "antigravity": "在 Antigravity Plugins Manager 中启用 Cloudflare 官方插件",
+        "default": "参考 https://github.com/cloudflare/skills 安装官方 Cloudflare 技能集"
+      },
+      "install_commands_en": {
+        "claude": "claude plugin install cloudflare@cloudflare",
+        "antigravity": "Enable the official Cloudflare plugin in Antigravity Plugins Manager",
+        "default": "Install the official Cloudflare skills from https://github.com/cloudflare/skills"
+      },
+      "docs_url": "https://github.com/cloudflare/skills"
+    },
+    {
+      "id": "google-chrome-devtools-official",
+      "match_names": [
+        "chrome-devtools",
+        "a11y-debugging",
+        "debug-optimize-lcp",
+        "memory-leak-debugging",
+        "cookie-debugging"
+      ],
+      "official_name": "Google Chrome DevTools 官方插件",
+      "official_name_en": "Google Chrome DevTools Plugin",
+      "vendor": "Google",
+      "official_plugin_hint": "chrome-devtools-plugin",
+      "reason_eli5": "Chrome DevTools 团队已发布官方插件并随浏览器协议同步维护，无需保留旧社区调试技能副本。",
+      "reason_eli5_en": "The Chrome DevTools team maintains an official plugin aligned with current browser protocols—no need for older standalone copies.",
+      "install_commands": {
+        "antigravity": "在 Antigravity Plugins Manager 中启用 Chrome DevTools 官方插件",
+        "default": "npx -y chrome-devtools-mcp@latest"
+      },
+      "install_commands_en": {
+        "antigravity": "Enable the official Chrome DevTools plugin in Antigravity Plugins Manager",
+        "default": "npx -y chrome-devtools-mcp@latest"
+      },
+      "docs_url": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+    },
+    {
+      "id": "google-gemini-api-official",
+      "match_names": [
+        "gemini-api",
+        "gemini-api-dev",
+        "gemini-live-api-dev",
+        "gemini-api-cli"
+      ],
+      "official_name": "Google Gemini API 官方插件",
+      "official_name_en": "Google Gemini API Plugin",
+      "vendor": "Google",
+      "official_plugin_hint": "gemini-api",
+      "reason_eli5": "Google 官方插件直接对接最新 google-genai SDK 与实时文档检索，避免社区旧版继续生成已废弃 SDK 写法。",
+      "reason_eli5_en": "Google's official plugin targets the current google-genai SDK and live docs, avoiding deprecated API patterns.",
+      "install_commands": {
+        "antigravity": "在 Antigravity Plugins Manager 中启用 Gemini API 官方插件",
+        "default": "参考 https://ai.google.dev/gemini-api/docs 配置官方 Gemini API 技能"
+      },
+      "install_commands_en": {
+        "antigravity": "Enable the official Gemini API plugin in Antigravity Plugins Manager",
+        "default": "Set up official Gemini API skills from https://ai.google.dev/gemini-api/docs"
+      },
+      "docs_url": "https://ai.google.dev/gemini-api/docs"
+    }
+  ]
+}

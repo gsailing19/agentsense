@@ -1,0 +1,46 @@
+# macOS
+.DS_Store
+
+# Build & package outputs (large, distributed via Releases not git)
+build/
+dist/
+*.dmg
+AgentSense*.app/
+app/dist/
+app/src-tauri/target/
+app/src-tauri/binaries/
+node_modules/
+app/pnpm-workspace.yaml
+
+# Python virtualenvs (e.g. logo/.venv)
+__pycache__/
+*.pyc
+.venv/
+
+# Runtime caches & generated reports
+data/.cache/
+reports/
+
+# Secrets & Apple signing materials (never commit)
+.env
+*.secret
+*.p12
+*.key
+*.certSigningRequest
+*.cer
+
+# Personal strategy docs & local archives (never commit)
+MEMO.md
+MONETIZATION_MEMO.md
+SUMMARY.md
+审计/
+讨论/
+
+# Local IDE / agent overrides & scratch logs (never commit)
+.claude/
+.agents/local/
+.playwright-mcp/
+tmp/
+
+# Keep Tauri app icons tracked
+!app/src-tauri/icons/
