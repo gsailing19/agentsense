@@ -111,9 +111,10 @@ if [ ! -d "$APP_PATH" ]; then
 fi
 
 APP_ALREADY_VALID=0
+CODESIGN_INFO=$(codesign -dvv "$APP_PATH" 2>&1 || true)
 if codesign --verify --deep --strict "$APP_PATH" >/dev/null 2>&1 \
-   && codesign -dvv "$APP_PATH" 2>&1 | grep -Fq "Authority=$IDENTITY" \
-   && codesign -dvv "$APP_PATH" 2>&1 | grep -q "flags=.*runtime" \
+   && [[ "$CODESIGN_INFO" == *"Authority=$IDENTITY"* ]] \
+   && [[ "$CODESIGN_INFO" == *"flags="*runtime* ]] \
    && xcrun stapler validate "$APP_PATH" >/dev/null 2>&1; then
     APP_ALREADY_VALID=1
 fi

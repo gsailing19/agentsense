@@ -20,7 +20,7 @@ echo ""
 # ── Step 1: Generator dry-run ───────────────────────────────────
 
 echo "--- Step 1: Generator --check ---"
-if npx tsx "$SCRIPT_DIR/generate-from-contract.ts" --check 2>&1; then
+if npx --yes tsx "$SCRIPT_DIR/generate-from-contract.ts" --check 2>&1; then
   echo "  [OK] Generated files match contract"
 else
   echo "  [FAIL] Generated files out of sync. Run: npx tsx scripts/generate-from-contract.ts"

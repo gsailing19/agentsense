@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/gsailing19/agentsense/releases"><img src="https://img.shields.io/badge/下载-macOS%20DMG-1f6feb" alt="下载 macOS DMG"></a>
+  <img src="https://img.shields.io/badge/macOS-Apple%20已公证-111827?logo=apple&logoColor=white" alt="Apple 已公证">
   <a href="LICENSE"><img src="https://img.shields.io/badge/许可-MIT-2ea043" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/技术栈-Tauri%202%20%C2%B7%20纯%20Rust-d97706" alt="Tauri 2 纯 Rust">
   <a href="README.md">English</a>
@@ -26,6 +27,7 @@
 - **默认 100% 离线**：纯 Rust 引擎，零 Python 依赖，零遥测，绝不静默上传本地文件。
 - **人话诊断**：每条建议直说原因和省下的 Token，不堆术语。
 - **可逆隔离区**：停用的技能原子移入 `~/.agentsense/quarantine/`，完整保留软链接，支持一键还原。
+- **全链路中英双语**：在「设置 → 通用」中一键切换 **English / 中文 / 跟随系统**，全视图、12 条规则、BYOK 复检与 macOS 原生菜单同步生效。
 - **可选 BYOK 深度复检**：接入你自己的 xAI Grok、Gemini、DeepSeek、OpenAI、Anthropic 或本地 Ollama；API Key 仅存于 macOS Keychain。
 
 ---
@@ -88,9 +90,8 @@
 
 前往 [GitHub Releases](https://github.com/gsailing19/agentsense/releases) 下载最新 macOS DMG：
 
-- 支持 **macOS 12.0+**，零 Python 依赖，开箱即用。
-
-> 若未公证版本首次打开提示“无法验证开发者”，请右键点击应用 → **打开**。
+- **macOS 12.0+**（支持 Apple Silicon 与 Intel 通用二进制，零 Python 依赖，开箱即用）。
+- **已通过 Apple Developer ID 签名与 Apple 公证**：打开 DMG 将 **AgentSense** 拖入 **应用程序（Applications）** 即可直接运行，无需绕过 Gatekeeper，并内置签名校验的自动更新。
 
 ---
 

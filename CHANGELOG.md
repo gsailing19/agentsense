@@ -5,6 +5,21 @@
 
 ---
 
+## [0.2.1] — 2026-12-06
+
+Signed & Apple-notarized macOS Universal release and automated CI/CD notarization pipeline.
+
+### Added
+- **Apple Developer ID Signing & Gatekeeper Notarization**: Official Developer ID Application (G2) signing, Apple notarization, and stapling for both `.app` and Universal `.dmg` artifacts.
+- **Automated CI Release Pipeline**: Upgraded `.github/workflows/release.yml` with App Store Connect API Key (`.p8`) notarization, `SHA256SUMS.txt` checksum generation, and multi-arch `latest.json` (`darwin-universal`, `darwin-aarch64`, `darwin-x86_64`) updater manifests.
+
+### Changed
+- Set `bundle.macOS.signingIdentity` to `null` in `tauri.conf.json` so release builds sign with `APPLE_SIGNING_IDENTITY` while local contributor builds gracefully fall back to ad-hoc signing (`-`).
+- Updated `scripts/sign-and-notarize.sh` and `scripts/verify-app-bundle.sh` to prefer `.p8` API Key authentication, verify `status: Accepted`, and enforce `codesign` / `stapler` / `spctl` checks.
+- Updated `README.md` and `README_zh.md` with Apple Notarized installation instructions and badges.
+
+---
+
 ## [0.2.0] — 2026-12-06
 
 AgentSense v2 rebuild: pure-Rust local checkup & subtraction advisor for multi-agent setups.

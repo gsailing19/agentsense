@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/gsailing19/agentsense/releases"><img src="https://img.shields.io/badge/download-macOS%20DMG-1f6feb" alt="Download macOS DMG"></a>
+  <img src="https://img.shields.io/badge/macOS-Apple%20Notarized-111827?logo=apple&logoColor=white" alt="Apple Notarized">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea043" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/stack-Tauri%202%20%C2%B7%20Pure%20Rust-d97706" alt="Tauri 2 Pure Rust">
   <a href="README_zh.md">中文文档</a>
@@ -87,11 +88,10 @@ All local app state lives in `~/Library/Application Support/dev.agentsense.app/`
 
 ## Download
 
-Download the latest macOS DMG from [GitHub Releases](https://github.com/gsailing19/agentsense/releases).
+Download the latest macOS DMG from [GitHub Releases](https://github.com/gsailing19/agentsense/releases):
 
-- **macOS 12.0+** (Apple Silicon &amp; Intel universal builds via Releases; no Python or external dependencies)
-
-> If macOS shows an unverified developer prompt on ad-hoc builds, right-click the app → **Open**.
+- **macOS 12.0+** (Apple Silicon &amp; Intel universal builds via Releases; zero Python or external dependencies)
+- **Signed &amp; Apple Notarized**: Signed with Apple Developer ID and notarized by Apple Gatekeeper — drag **AgentSense** into **Applications** and open directly, with built-in signed auto-updates.
 
 ---
 
