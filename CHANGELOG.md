@@ -5,6 +5,16 @@
 
 ---
 
+## [0.2.2] — 2026-12-06
+
+New **Terracotta Liquid Glass** macOS App Icon & brand identity refresh.
+
+### Changed
+- Replaced the legacy v1 purple SVG icon with the new **Terracotta Liquid Glass** Apple continuous-curvature Squircle (`n=4.6`) icon across macOS `.icns` (with Apple HIG 82.4% Dock canvas padding), Windows `.ico`, Tauri bundle PNGs, desktop Sidebar / About dialog, `README.md` / `README_zh.md`, `agentsense.net`, and OpenGraph social preview.
+- Added a dedicated pixel-faithful monochrome template icon (`tray-icon.png`) for the macOS menu bar tray (`iconAsTemplate: true`).
+
+---
+
 ## [0.2.1] — 2026-12-06
 
 Signed & Apple-notarized macOS Universal release and automated CI/CD notarization pipeline.

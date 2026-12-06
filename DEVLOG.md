@@ -2,6 +2,14 @@
 
 > AgentSense 的开发活动日志，按日期倒序记录。每次对代码、配置、文档的实质改动记一条。
 
+## [2026-12-06] v0.2.2 — Design Skill 品牌图标全面升级（方案 C · 陶土液态玻璃）
+
+- **品牌视觉统一落地**：经 `design` 技能三方向视觉探索（曜石精工透镜 / 暖陶减法切面 / 陶土液态玻璃）与 4 场景实景对比板拍板定稿 **方案 C · 陶土液态玻璃（Terracotta Liquid Glass）**，彻底替换 v1 遗留紫蓝扁平图标。
+- **全平台双轨图标生产交付**：
+  - 按 Apple macOS HIG 82.4% Dock 画布规范生成 `app/src-tauri/icons/icon.icns`（`logo/icns/icon.icns`），同步生成多尺寸 `icon.ico`、Tauri PNG、Web `favicon-32.png` / `apple-touch-icon.png` / `icon-192.png` / `icon-512.png` 与 1 KB 轻量化矢量兜底 [logo.svg](logo.svg) / [site/favicon.svg](site/favicon.svg)。
+  - 直接从方案 C 玻璃主体色道提取像素级一致的 44×44 单色透明剪影 [app/src-tauri/icons/tray-icon.png](app/src-tauri/icons/tray-icon.png)，配置至 `tauri.conf.json` `trayIcon`（`iconAsTemplate: true`），修复菜单栏托盘图标实心方块问题。
+- **全触点同步与发版**：更新 [SidebarRail.tsx](app/src/components/SidebarRail.tsx)、[AboutDialog.tsx](app/src/components/AboutDialog.tsx)（同步 `0.2.2`）、[app/index.html](app/index.html)、中英文 README、[images/social-preview.png](images/social-preview.png) 及 [site/index.html](site/index.html)；重新部署 `agentsense.net`（Cloudflare Pages），推送 `v0.2.2` tag 触发 GitHub Actions 全自动构建公证版 Universal DMG。
+
 ## [2026-12-06] v0.2.1 全自动 CI 通用二进制公证发版、`agentsense.net` 官网上线与对外发布素材齐备
 
 - **GitHub Actions `v0.2.1` 云端首跑全绿（Run `47647967547`）**：补齐根 `pnpm install --frozen-lockfile`、`check_contract.sh` 非交互 `npx --yes tsx`、`sign-and-notarize.sh` 防 SIGPIPE 校验及 `latest.json` 三架构（`darwin-universal` / `darwin-aarch64` / `darwin-x86_64`）映射；推 `v0.2.1` tag 后 15m45s 一次性跑通全量质量门禁、68 项单测、Apple Developer ID Universal（Apple Silicon + Intel）签名、Apple 公证、装订票据与 `codesign` / `stapler` / `spctl` 验真，自动发布 5 件套产物（`AgentSense_v0.2.1_universal.dmg` 13.3 MB、`AgentSense.app.tar.gz` + `.sig`、`latest.json`、`SHA256SUMS.txt`）。

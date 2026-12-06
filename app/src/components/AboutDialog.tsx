@@ -69,26 +69,13 @@ export function AboutDialog({ open, rulesVersion, onClose }: AboutDialogProps) {
         </div>
 
         <div className="dialog-body" style={{ textAlign: "center" }}>
-          <svg
-            width="44"
-            height="44"
-            viewBox="0 0 100 100"
-            aria-hidden="true"
-            style={{ marginBottom: "10px" }}
-          >
-            <rect width="100" height="100" rx="22" fill="#1A1918" />
-            <path d="M 50 6 L 88 92 L 73 92 L 50 20 Z" fill="#FAF8F4" />
-            <path d="M 50 6 L 12 92 L 27 92 L 50 20 Z" fill="#D6CFC2" />
-            <circle
-              cx="50"
-              cy="46"
-              r="13"
-              fill="none"
-              stroke="#C85F3B"
-              strokeWidth="3.2"
-            />
-            <circle cx="50" cy="46" r="4.5" fill="#FAF8F4" />
-          </svg>
+          <img
+            src="/brand-icon.png"
+            width={52}
+            height={52}
+            alt="AgentSense"
+            style={{ display: "inline-block", marginBottom: "10px", borderRadius: "12px" }}
+          />
           <div
             style={{
               fontFamily: "var(--font-serif)",
@@ -97,7 +84,7 @@ export function AboutDialog({ open, rulesVersion, onClose }: AboutDialogProps) {
               marginBottom: "4px",
             }}
           >
-            AgentSense 0.2.0
+            AgentSense 0.2.2
           </div>
           <p style={{ margin: "0 0 14px", color: "var(--ink-2)", fontSize: "13px" }}>
             {isZh

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.svg" width="96" alt="AgentSense" />
+  <img src="images/logo-icon.png" width="104" alt="AgentSense" />
 </p>
 
 <h1 align="center">AgentSense</h1>

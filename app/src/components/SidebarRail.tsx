@@ -120,20 +120,14 @@ export function SidebarRail({
         </div>
 
         <div className="brand" data-tauri-drag-region>
-          <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true">
-            <rect width="100" height="100" rx="22" fill="#1A1918" />
-            <path d="M 50 6 L 88 92 L 73 92 L 50 20 Z" fill="#FAF8F4" />
-            <path d="M 50 6 L 12 92 L 27 92 L 50 20 Z" fill="#D6CFC2" />
-            <circle
-              cx="50"
-              cy="46"
-              r="13"
-              fill="none"
-              stroke="#C85F3B"
-              strokeWidth="3.2"
-            />
-            <circle cx="50" cy="46" r="4.5" fill="#FAF8F4" />
-          </svg>
+          <img
+            src="/brand-icon.png"
+            width={26}
+            height={26}
+            alt=""
+            aria-hidden="true"
+            style={{ display: "block", borderRadius: "6px" }}
+          />
           <span className="brand-title">AgentSense</span>
         </div>
 
