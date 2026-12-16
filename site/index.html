@@ -20,6 +20,69 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://agentsense.net/" />
+  <link rel="alternate" type="application/atom+xml" title="AgentSense Updates" href="https://agentsense.net/atom.xml" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://paretoarc.com/#org",
+        "name": "Pareto Arc",
+        "url": "https://paretoarc.com",
+        "logo": "https://paretoarc.com/assets/icon-512.png",
+        "image": "https://paretoarc.com/assets/og-card.png",
+        "description": "Independent AI and software studio crafting deterministic developer tools, privacy-first utilities, and calm consumer apps.",
+        "email": "mailto:hello@paretoarc.com",
+        "founder": { "@id": "https://paretoarc.com/#founder" },
+        "sameAs": [
+          "https://github.com/gsailing19",
+          "https://x.com/redplanet_g",
+          "https://agentsense.net",
+          "https://cavoko.com",
+          "https://fata.uk"
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://paretoarc.com/#founder",
+        "name": "Sailing",
+        "alternateName": ["gsailing19", "Redplanet"],
+        "url": "https://github.com/gsailing19",
+        "worksFor": { "@id": "https://paretoarc.com/#org" }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://agentsense.net/#website",
+        "url": "https://agentsense.net/",
+        "name": "AgentSense",
+        "publisher": { "@id": "https://paretoarc.com/#org" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://agentsense.net/#app",
+        "name": "AgentSense",
+        "url": "https://agentsense.net/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS 12+",
+        "softwareVersion": "0.2.2",
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT",
+        "codeRepository": "https://github.com/gsailing19/agentsense",
+        "downloadUrl": "https://github.com/gsailing19/agentsense/releases/latest",
+        "description": "Offline pure-Rust macOS desktop app that audits Antigravity, Claude Code, Codex CLI, and Grok Build for context token bloat, duplicate skills, official upgrades, and stray secrets.",
+        "author": { "@id": "https://paretoarc.com/#org" },
+        "publisher": { "@id": "https://paretoarc.com/#org" },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    ]
+  }
+  </script>
   <style>
     :root {
       color-scheme: light dark;
@@ -787,7 +850,7 @@
   </main>
 
   <footer class="site-footer">
-    <span>AgentSense · MIT License · macOS 12+</span>
+    <span>AgentSense · MIT License · macOS 12+ · Built by <a href="https://paretoarc.com" target="_blank" rel="noopener">Pareto Arc</a></span>
     <div class="footer-links">
       <a href="https://github.com/gsailing19/agentsense" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/gsailing19/agentsense/releases" target="_blank" rel="noopener" data-i18n="foot_rel">Releases</a>

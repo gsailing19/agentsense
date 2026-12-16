@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://agentsense.net/</id>
+  <title>AgentSense — Local Checkup &amp; Subtraction Advisor Updates</title>
+  <subtitle>Offline pure-Rust macOS checkup and context subtraction advisor for AI coding agents.</subtitle>
+  <updated>2026-12-17T00:00:00Z</updated>
+  <link rel="self" type="application/atom+xml" href="https://agentsense.net/atom.xml"/>
+  <link rel="hub" href="https://pubsubhubbub.appspot.com/"/>
+  <link rel="alternate" type="text/html" href="https://agentsense.net/"/>
+  <author>
+    <name>Sailing (Pareto Arc)</name>
+    <uri>https://paretoarc.com/</uri>
+  </author>
+  <entry>
+    <id>https://agentsense.net/</id>
+    <title>AgentSense — Local Checkup &amp; Subtraction Advisor for AI Agents</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:32d9100fbdf33935" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>Offline pure-Rust macOS desktop app that audits Antigravity, Claude Code, Codex CLI, and Grok Build for context token bloat, duplicate skills, official upgrades, and stray secrets.</summary>
+  </entry>
+</feed>
