@@ -1,0 +1,212 @@
+{
+  "pages": {
+    "https://agentsense.net/": {
+      "sha256": "32d9100fbdf33935",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/": {
+      "sha256": "924c556b811ed376",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/a1-x-tech-mcp-shopify-admin/": {
+      "sha256": "255cb2f91e430b02",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/ainative-studio-ainative-postgres-mcp/": {
+      "sha256": "c8f6ba6f36f70404",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/auth0-mcp/": {
+      "sha256": "e2d415235958b844",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/awkoy-notion-mcp-server/": {
+      "sha256": "aaef1a8ab604af95",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/azure-containerization-assist/": {
+      "sha256": "8f75a30e4f98e917",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/br-proxybox-proxybox-mcp/": {
+      "sha256": "1c665b0f2a61e7e0",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/chromedevtools-chrome-devtools-mcp/": {
+      "sha256": "d23aa065462641c3",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/clawfetch-mcp/": {
+      "sha256": "d8e27fd95f75d3c7",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/counterparts-memory/": {
+      "sha256": "2ccf37f9f4d8f719",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/datatoll-shopify-storefront/": {
+      "sha256": "dd1ec69fe55632c5",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/dave-london-docker/": {
+      "sha256": "92931c80989dfc16",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/domdomegg-filesystem-mcp/": {
+      "sha256": "5fba760870cfe9fb",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/dragoscv-axiom/": {
+      "sha256": "2ed21a2346ebd2ec",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/eu261-metar-engine/": {
+      "sha256": "6158afe42039b379",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/firecrawl-mcp-server/": {
+      "sha256": "1bad6fc521c7e32c",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/foreverworks-notion/": {
+      "sha256": "a4c6cddeb9e6bc04",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/glips-figma-context-mcp/": {
+      "sha256": "5fc6975029c0ab4d",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/hubertgajewski-playwright-report-mcp/": {
+      "sha256": "09228cd0335bcf95",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/k11-software-solutions-playwright-qa/": {
+      "sha256": "9f715554238d9e99",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/kaiv-postgres/": {
+      "sha256": "df8ccf9e06a903cf",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/mambabuilt-mcp-hubspot-salesforce-partner-directory/": {
+      "sha256": "3907771c335e677f",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/mapbox-mcp/": {
+      "sha256": "bf35961cc527286c",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/mil-std-105e-aql-core/": {
+      "sha256": "11f0af3163f9afb0",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/mindstone-mcp-server-elevenlabs-agents/": {
+      "sha256": "44d13e0c9bd74f2e",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/misterwigglesworth-easy-notion/": {
+      "sha256": "feb5280dcce2fd63",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/mrfentmen-confluent-mcp/": {
+      "sha256": "3e7f119c791df6d8",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/ofershap-docker/": {
+      "sha256": "9b8277b7f8a9b477",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/perplexity-mcp/": {
+      "sha256": "fb3b42d7c4d70333",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/pijusz-mcp-sanity-images/": {
+      "sha256": "afa3cc3ed09889de",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/pipeworx-io-asana/": {
+      "sha256": "b352ecdedda405c8",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/pipeworx-io-tavily/": {
+      "sha256": "08c544146a8a55ac",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/postman-mcp-server/": {
+      "sha256": "3f2eba0e7b66a742",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/pulsemcp-playwright-stealth/": {
+      "sha256": "5bde183a18ec5d53",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/pulsemcp-slack/": {
+      "sha256": "0085a3c0e39f8ef6",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/rapiercraft-perplexity-comet-mcp/": {
+      "sha256": "a677ab61d01b4dac",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/server-everything/": {
+      "sha256": "fea859cf1e4cf729",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/server-filesystem/": {
+      "sha256": "18132bf61a5648cd",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/sincekmori-asana-gate/": {
+      "sha256": "67e421127a56e562",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/smartmemory-stratum-mcp/": {
+      "sha256": "cbd101cae4c881f8",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/spences10-mcp-turso-cloud/": {
+      "sha256": "36fc49e332fdea29",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/supabase-mcp/": {
+      "sha256": "2cfc3dcb55546628",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/tantiope-datadog-mcp/": {
+      "sha256": "cc9f80cf4d69b1ff",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/tavily-ai-tavily-mcp/": {
+      "sha256": "9588c8448cf4081e",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/trysonar-sonar/": {
+      "sha256": "99b35b0a2c5b0336",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/tufantunc-axiom-math/": {
+      "sha256": "807c2a50e8d1d5ea",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/upstash-context7/": {
+      "sha256": "076614c1106daa59",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/upstash-mcp/": {
+      "sha256": "479ef51fa3653c72",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/upstash-redis-mcp/": {
+      "sha256": "36a593ae64190aeb",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/us-all-datadog/": {
+      "sha256": "5b4b293d30297e18",
+      "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/benchmarks/mcp/xs1128-perplexity-browser-mcp/": {
+      "sha256": "b6e19e9cda52dd3a",
+      "updated": "2026-12-17T00:00:00Z"
+    }
+  }
+}

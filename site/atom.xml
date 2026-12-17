@@ -12,11 +12,243 @@
     <uri>https://paretoarc.com/</uri>
   </author>
   <entry>
-    <id>https://agentsense.net/</id>
-    <title>AgentSense — Local Checkup &amp; Subtraction Advisor for AI Agents</title>
-    <link rel="alternate" type="text/html" href="https://agentsense.net/"/>
+    <id>https://agentsense.net/benchmarks/mcp/xs1128-perplexity-browser-mcp/</id>
+    <title>Perplexity Browser MCP — MCP Context Tax Grade B (1,198 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/xs1128-perplexity-browser-mcp/"/>
     <updated>2026-12-17T00:00:00Z</updated>
-    <category term="sha256:32d9100fbdf33935" scheme="https://agentsense.net/ns/content-hash"/>
-    <summary>Offline pure-Rust macOS desktop app that audits Antigravity, Claude Code, Codex CLI, and Grok Build for context token bloat, duplicate skills, official upgrades, and stray secrets.</summary>
+    <category term="sha256:b6e19e9cda52dd3a" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.xs1128/perplexity-browser-mcp 1.4.0 static MCP audit: 14 tools, 1,198 Cold-Start Token Tax, Grade B, 41.7% schema bloat, 119,800 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/us-all-datadog/</id>
+    <title>datadog — MCP Context Tax Grade D (6,287 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/us-all-datadog/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:5b4b293d30297e18" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.us-all/datadog 1.21.1 static MCP audit: 166 tools, 6,287 Cold-Start Token Tax, Grade D, 3.7% schema bloat, 628,700 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/upstash-redis-mcp/</id>
+    <title>redis-mcp — MCP Context Tax Grade A (154 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/upstash-redis-mcp/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:36a593ae64190aeb" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.upstash/redis-mcp 0.1.2 static MCP audit: 2 tools, 154 Cold-Start Token Tax, Grade A, 41.6% schema bloat, 15,400 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/upstash-mcp/</id>
+    <title>mcp-server — MCP Context Tax Grade D (6,009 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/upstash-mcp/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:479ef51fa3653c72" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.upstash/mcp-server 0.4.1 static MCP audit: 38 tools, 6,009 Cold-Start Token Tax, Grade D, 63.5% schema bloat, 600,900 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/upstash-context7/</id>
+    <title>Context7 — MCP Context Tax Grade C (2,814 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/upstash-context7/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:076614c1106daa59" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.upstash/context7 4.9.13 static MCP audit: 9 tools, 2,814 Cold-Start Token Tax, Grade C, 80.9% schema bloat, 281,400 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/tufantunc-axiom-math/</id>
+    <title>Axiom — Advanced Math — MCP Context Tax Grade A (617 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/tufantunc-axiom-math/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:807c2a50e8d1d5ea" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.tufantunc/axiom-math 1.1.0 static MCP audit: 3 tools, 617 Cold-Start Token Tax, Grade A, 64.2% schema bloat, 61,700 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/trysonar-sonar/</id>
+    <title>sonar — MCP Context Tax Grade D (7,992 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/trysonar-sonar/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:99b35b0a2c5b0336" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>app.trysonar/sonar 0.7.0 static MCP audit: 43 tools, 7,992 Cold-Start Token Tax, Grade D, 70.9% schema bloat, 799,200 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/tavily-ai-tavily-mcp/</id>
+    <title>tavily-mcp — MCP Context Tax Grade C (2,456 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/tavily-ai-tavily-mcp/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:9588c8448cf4081e" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.tavily-ai/tavily-mcp 0.2.15 static MCP audit: 4 tools, 2,456 Cold-Start Token Tax, Grade C, 82.0% schema bloat, 245,600 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/tantiope-datadog-mcp/</id>
+    <title>datadog-mcp — MCP Context Tax Grade D (6,620 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/tantiope-datadog-mcp/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:cc9f80cf4d69b1ff" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.TANTIOPE/datadog-mcp 1.0.9 static MCP audit: 18 tools, 6,620 Cold-Start Token Tax, Grade D, 76.7% schema bloat, 662,000 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/supabase-mcp/</id>
+    <title>Supabase — MCP Context Tax Grade C (4,495 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/supabase-mcp/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:2cfc3dcb55546628" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>com.supabase/mcp 0.22.0 static MCP audit: 45 tools, 4,495 Cold-Start Token Tax, Grade C, 53.1% schema bloat, 449,500 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/spences10-mcp-turso-cloud/</id>
+    <title>mcp-turso-cloud — MCP Context Tax Grade B (1,276 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/spences10-mcp-turso-cloud/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:36fc49e332fdea29" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.spences10/mcp-turso-cloud 0.0.9 static MCP audit: 9 tools, 1,276 Cold-Start Token Tax, Grade B, 63.3% schema bloat, 127,600 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/smartmemory-stratum-mcp/</id>
+    <title>Stratum MCP — MCP Context Tax Grade A (659 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/smartmemory-stratum-mcp/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:cbd101cae4c881f8" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>ai.smartmemory/stratum-mcp 0.7.3 static MCP audit: 26 tools, 659 Cold-Start Token Tax, Grade A, 0.0% schema bloat, 65,900 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/sincekmori-asana-gate/</id>
+    <title>asana-gate — MCP Context Tax Grade A (435 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/sincekmori-asana-gate/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:67e421127a56e562" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.sincekmori/asana-gate 0.10.0 static MCP audit: 3 tools, 435 Cold-Start Token Tax, Grade A, 54.7% schema bloat, 43,500 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/server-filesystem/</id>
+    <title>Filesystem — MCP Context Tax Grade C (2,430 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/server-filesystem/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:18132bf61a5648cd" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.modelcontextprotocol/server-filesystem 2.4.3 static MCP audit: 16 tools, 2,430 Cold-Start Token Tax, Grade C, 66.1% schema bloat, 243,000 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/server-everything/</id>
+    <title>Everything — MCP Context Tax Grade C (3,114 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/server-everything/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:fea859cf1e4cf729" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.modelcontextprotocol/server-everything 2.4.1 static MCP audit: 25 tools, 3,114 Cold-Start Token Tax, Grade C, 61.9% schema bloat, 311,400 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/rapiercraft-perplexity-comet-mcp/</id>
+    <title>perplexity-comet-mcp — MCP Context Tax Grade B (1,077 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/rapiercraft-perplexity-comet-mcp/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:a677ab61d01b4dac" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.RapierCraft/perplexity-comet-mcp 2.5.0 static MCP audit: 8 tools, 1,077 Cold-Start Token Tax, Grade B, 60.9% schema bloat, 107,700 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/pulsemcp-slack/</id>
+    <title>slack — MCP Context Tax Grade B (1,814 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/pulsemcp-slack/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:0085a3c0e39f8ef6" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>com.pulsemcp/slack 0.0.7 static MCP audit: 9 tools, 1,814 Cold-Start Token Tax, Grade B, 71.1% schema bloat, 181,400 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/pulsemcp-playwright-stealth/</id>
+    <title>playwright-stealth — MCP Context Tax Grade B (973 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/pulsemcp-playwright-stealth/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:5bde183a18ec5d53" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>com.pulsemcp/playwright-stealth 0.2.3 static MCP audit: 6 tools, 973 Cold-Start Token Tax, Grade B, 66.5% schema bloat, 97,300 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/postman-mcp-server/</id>
+    <title>Postman MCP Server — MCP Context Tax Grade A (160 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/postman-mcp-server/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:3f2eba0e7b66a742" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>com.postman/postman-mcp-server 2.15.0 static MCP audit: 4 tools, 160 Cold-Start Token Tax, Grade A, 0.0% schema bloat, 16,000 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/pipeworx-io-tavily/</id>
+    <title>Tavily (Unofficial) — MCP Context Tax Grade B (989 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/pipeworx-io-tavily/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:08c544146a8a55ac" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.pipeworx-io/tavily 0.2.2 static MCP audit: 3 tools, 989 Cold-Start Token Tax, Grade B, 78.0% schema bloat, 98,900 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/pipeworx-io-asana/</id>
+    <title>Asana (Unofficial) — MCP Context Tax Grade B (1,052 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/pipeworx-io-asana/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:b352ecdedda405c8" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.pipeworx-io/asana 0.2.2 static MCP audit: 6 tools, 1,052 Cold-Start Token Tax, Grade B, 66.0% schema bloat, 105,200 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/pijusz-mcp-sanity-images/</id>
+    <title>mcp-sanity-images — MCP Context Tax Grade B (834 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/pijusz-mcp-sanity-images/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:afa3cc3ed09889de" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.pijusz/mcp-sanity-images 0.3.7 static MCP audit: 5 tools, 834 Cold-Start Token Tax, Grade B, 59.8% schema bloat, 83,400 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/perplexity-mcp/</id>
+    <title>Perplexity API Platform — MCP Context Tax Grade C (2,316 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/perplexity-mcp/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:fb3b42d7c4d70333" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>ai.perplexity/mcp-server 1.5.0 static MCP audit: 5 tools, 2,316 Cold-Start Token Tax, Grade C, 80.2% schema bloat, 231,600 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/ofershap-docker/</id>
+    <title>docker — MCP Context Tax Grade A (731 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/ofershap-docker/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:9b8277b7f8a9b477" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.ofershap/docker 1.0.1 static MCP audit: 10 tools, 731 Cold-Start Token Tax, Grade A, 37.2% schema bloat, 73,100 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/mrfentmen-confluent-mcp/</id>
+    <title>confluent-mcp — MCP Context Tax Grade A (150 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/mrfentmen-confluent-mcp/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:3e7f119c791df6d8" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.mrfentmen/confluent-mcp 1.0.1 static MCP audit: 2 tools, 150 Cold-Start Token Tax, Grade A, 25.3% schema bloat, 15,000 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/misterwigglesworth-easy-notion/</id>
+    <title>easy-notion — MCP Context Tax Grade D (8,897 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/misterwigglesworth-easy-notion/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:feb5280dcce2fd63" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.misterwigglesworth/easy-notion 1.1.0 static MCP audit: 43 tools, 8,897 Cold-Start Token Tax, Grade D, 72.1% schema bloat, 889,700 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/mindstone-mcp-server-elevenlabs-agents/</id>
+    <title>ElevenLabs Agents — MCP Context Tax Grade D (6,241 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/mindstone-mcp-server-elevenlabs-agents/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:44d13e0c9bd74f2e" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.mindstone/mcp-server-elevenlabs-agents 0.3.0 static MCP audit: 31 tools, 6,241 Cold-Start Token Tax, Grade D, 72.6% schema bloat, 624,100 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/mil-std-105e-aql-core/</id>
+    <title>MIL-STD-105E AQL Sampling Engine — MCP Context Tax Grade B (1,214 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/mil-std-105e-aql-core/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:11f0af3163f9afb0" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.gsailing19/mil-std-105e-aql-core 1.0.0 static MCP audit: 3 tools, 1,214 Cold-Start Token Tax, Grade B, 83.2% schema bloat, 121,400 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/mapbox-mcp/</id>
+    <title>mcp-server — MCP Context Tax Grade B (1,324 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/mapbox-mcp/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:bf35961cc527286c" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>io.github.mapbox/mcp-server 0.20.0 static MCP audit: 18 tools, 1,324 Cold-Start Token Tax, Grade B, 35.0% schema bloat, 132,400 tokens per 100 turns.</summary>
+  </entry>
+  <entry>
+    <id>https://agentsense.net/benchmarks/mcp/mambabuilt-mcp-hubspot-salesforce-partner-directory/</id>
+    <title>mcp-hubspot-salesforce-partner-directory — MCP Context Tax Grade A (739 tok) | AgentSense</title>
+    <link rel="alternate" type="text/html" href="https://agentsense.net/benchmarks/mcp/mambabuilt-mcp-hubspot-salesforce-partner-directory/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="sha256:3907771c335e677f" scheme="https://agentsense.net/ns/content-hash"/>
+    <summary>com.mambabuilt/mcp-hubspot-salesforce-partner-directory 1.0.6 static MCP audit: 1 tools, 739 Cold-Start Token Tax, Grade A, 82.5% schema bloat, 73,900 tokens per 100 turns.</summary>
   </entry>
 </feed>

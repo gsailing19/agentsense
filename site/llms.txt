@@ -1,0 +1,48 @@
+# AgentSense
+
+> Local checkup & subtraction advisor for AI coding agents. Offline pure-Rust macOS app (v0.2.2, MIT open source) that finds token bloat, duplicate skills, outdated copies, and stray secrets.
+
+## MCP Context-Tax Observatory
+
+- URL: https://agentsense.net/benchmarks/
+- Snapshot: 2026-12-17 · Official MCP Registry v0.1 · 50 npm MCP servers · 931 static tools parsed
+- Median Cold-Start Token Tax: 1,300 tokens; maximum: 13,348 tokens
+- Combined 50-server stack tax: 158,364 tokens per turn (15,836,400 tokens over 100 turns)
+- Public dataset: https://github.com/gsailing19/agentsense/blob/main/data/mcp-observatory/top50_mcp_servers.json
+
+## Methodology
+
+- Static read-only parsing of SHA-256-pinned npm tarball files as inert UTF-8 text; zero code execution (no node/npm/npx/eval).
+- Deterministic BPE-calibrated tokenizer: camelCase split; letter pieces ceil(len/4), digit runs ceil(len/3); 1 token per ASCII punctuation and per non-ASCII character; whitespace free.
+- Per tool: 18-token envelope + description tokens + schema tokens. Cold-Start Token Tax = 32-token server header + sum of all tool totals.
+- Grades: A ≤ 800 Lean; B 801–2,000 Moderate; C 2,001–5,000 Heavy; D 5,001–10,000 Very Heavy; F > 10,000 Context Hog.
+- 100-turn burn = Cold-Start Tax × 100; costs at $3.00/1M standard, $5.00/1M flagship, $0.30/1M cached; monthly assumes 20 sessions.
+
+## Top 15 notable servers (heaviest Cold-Start Token Tax)
+
+- #1 Firecrawl MCP Server (`io.github.firecrawl/firecrawl-mcp-server`, v3.43.1): 13,348 tokens · Grade F (Context Hog) · 41 tools · https://agentsense.net/benchmarks/mcp/firecrawl-mcp-server/
+- #2 Chrome DevTools MCP (`io.github.ChromeDevTools/chrome-devtools-mcp`, v1.16.0): 12,836 tokens · Grade F (Context Hog) · 69 tools · https://agentsense.net/benchmarks/mcp/chromedevtools-chrome-devtools-mcp/
+- #3 Counterparts (`ai.counterparts/memory`, v0.3.47): 12,093 tokens · Grade F (Context Hog) · 11 tools · https://agentsense.net/benchmarks/mcp/counterparts-memory/
+- #4 Self-Hosted Auth0 MCP Server (`com.auth0/mcp`, v0.1.0-beta.19): 12,020 tokens · Grade F (Context Hog) · 23 tools · https://agentsense.net/benchmarks/mcp/auth0-mcp/
+- #5 easy-notion (`io.github.misterwigglesworth/easy-notion`, v1.1.0): 8,897 tokens · Grade D (Very Heavy) · 43 tools · https://agentsense.net/benchmarks/mcp/misterwigglesworth-easy-notion/
+- #6 sonar (`app.trysonar/sonar`, v0.7.0): 7,992 tokens · Grade D (Very Heavy) · 43 tools · https://agentsense.net/benchmarks/mcp/trysonar-sonar/
+- #7 AXIOM (`io.github.dragoscv/axiom`, v3.0.0): 6,680 tokens · Grade D (Very Heavy) · 19 tools · https://agentsense.net/benchmarks/mcp/dragoscv-axiom/
+- #8 datadog-mcp (`io.github.TANTIOPE/datadog-mcp`, v1.0.9): 6,620 tokens · Grade D (Very Heavy) · 18 tools · https://agentsense.net/benchmarks/mcp/tantiope-datadog-mcp/
+- #9 datadog (`io.github.us-all/datadog`, v1.21.1): 6,287 tokens · Grade D (Very Heavy) · 166 tools · https://agentsense.net/benchmarks/mcp/us-all-datadog/
+- #10 ElevenLabs Agents (`io.github.mindstone/mcp-server-elevenlabs-agents`, v0.3.0): 6,241 tokens · Grade D (Very Heavy) · 31 tools · https://agentsense.net/benchmarks/mcp/mindstone-mcp-server-elevenlabs-agents/
+- #11 mcp-server (`io.github.upstash/mcp-server`, v0.4.1): 6,009 tokens · Grade D (Very Heavy) · 38 tools · https://agentsense.net/benchmarks/mcp/upstash-mcp/
+- #12 Shopify Admin MCP (`io.github.A1-x-Tech/mcp-shopify-admin`, v1.2.2): 5,993 tokens · Grade D (Very Heavy) · 16 tools · https://agentsense.net/benchmarks/mcp/a1-x-tech-mcp-shopify-admin/
+- #13 Notion (`com.foreverworks/notion`, v0.1.4): 5,090 tokens · Grade D (Very Heavy) · 27 tools · https://agentsense.net/benchmarks/mcp/foreverworks-notion/
+- #14 Supabase (`com.supabase/mcp`, v0.22.0): 4,495 tokens · Grade C (Heavy) · 45 tools · https://agentsense.net/benchmarks/mcp/supabase-mcp/
+- #15 docker (`io.github.Dave-London/docker`, v0.8.0): 3,792 tokens · Grade C (Heavy) · 13 tools · https://agentsense.net/benchmarks/mcp/dave-london-docker/
+
+## Badges
+
+- Static zero-tracking SVG badge per server: `https://agentsense.net/badges/<slug>.svg` (no scripts, no external fonts/images).
+- README example: `![AgentSense MCP context tax](https://agentsense.net/badges/upstash-context7.svg)`
+
+## AgentSense app
+
+- Website: https://agentsense.net/
+- Download for macOS: https://github.com/gsailing19/agentsense/releases/latest
+- Source: https://github.com/gsailing19/agentsense (MIT License)

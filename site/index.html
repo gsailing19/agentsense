@@ -621,9 +621,12 @@
 
     @media (max-width: 860px) {
       .nav-links .nav-anchor { display: none; }
-      .header-inner { padding: 14px 16px; gap: 12px; }
-      .brand { font-size: 1.15rem; gap: 8px; }
-      .nav-links { gap: 14px; }
+      .header-inner { padding: 12px 12px; gap: 8px; }
+      .brand { font-size: 1.05rem; gap: 6px; flex-shrink: 0; }
+      .brand img { width: 25px; height: 25px; }
+      .nav-links { gap: 8px; font-size: 0.78rem; flex-shrink: 1; min-width: 0; }
+      .seg-control { flex-shrink: 0; }
+      .seg-btn { padding: 4px 8px; font-size: 0.75rem; white-space: nowrap; }
       .hero { padding: 36px 16px 56px; }
       .hero h1 { font-size: clamp(2rem, 8.5vw, 2.75rem); max-width: 100%; }
       .section { padding: 56px 16px; }
@@ -655,6 +658,7 @@
         <a class="nav-anchor" href="#subtraction" data-i18n="nav_sub">Subtraction</a>
         <a class="nav-anchor" href="#rules" data-i18n="nav_rules">Rules</a>
         <a class="nav-anchor" href="#privacy" data-i18n="nav_privacy">Privacy</a>
+        <a href="/benchmarks/" data-i18n="nav_bench">MCP Benchmarks</a>
         <a href="https://github.com/gsailing19/agentsense" target="_blank" rel="noopener">GitHub</a>
         <div class="seg-control" role="group" aria-label="Language">
           <button type="button" class="seg-btn" data-lang="en" aria-pressed="true">EN</button>
@@ -853,6 +857,7 @@
     <span>AgentSense · MIT License · macOS 12+ · Built by <a href="https://paretoarc.com" target="_blank" rel="noopener">Pareto Arc</a></span>
     <div class="footer-links">
       <a href="https://github.com/gsailing19/agentsense" target="_blank" rel="noopener">GitHub</a>
+      <a href="/benchmarks/" data-i18n="nav_bench">MCP Benchmarks</a>
       <a href="https://github.com/gsailing19/agentsense/releases" target="_blank" rel="noopener" data-i18n="foot_rel">Releases</a>
       <a href="https://github.com/gsailing19/agentsense/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="foot_log">Changelog</a>
     </div>
@@ -864,6 +869,7 @@
         nav_sub: "Subtraction",
         nav_rules: "Rules",
         nav_privacy: "Privacy",
+        nav_bench: "Benchmarks",
         hero_title: "Subtract the bloat from your AI agents.",
         hero_sub: "Run a fast offline checkup across Antigravity, Claude Code, Codex CLI, and Grok Build. Catch token bloat, outdated copies, and stray secrets in seconds.",
         cta_download: "Download for macOS",
@@ -916,6 +922,7 @@
         nav_sub: "减负体检",
         nav_rules: "体检规则",
         nav_privacy: "隐私边界",
+        nav_bench: "空载税榜",
         hero_title: "给你的多 AI Agent 做一次彻底减法。",
         hero_sub: "纯 Rust 本地离线体检 Antigravity、Claude Code、Codex CLI 与 Grok Build，几百毫秒算清 Token 隐形税、官方升级与明文密钥风险。",
         cta_download: "下载 macOS 版",
