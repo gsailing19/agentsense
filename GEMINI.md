@@ -1,33 +1,16 @@
-# GEMINI.md — Antigravity 工作区指引 (`AgentSense`)
+# AgentSense — 项目宪法与开发协作指引
 
-> 项目定位、v2 愿景、目录地图与工程铁律统一以根目录 [AGENTS.md](AGENTS.md) 为单一事实真源（SSOT）；本文件仅定义 **Antigravity APP** 专属的能力路由、项目级 Skills 与多模型分工协作协议。
+> **Scope**: Applies ONLY inside the `AgentSense` repository (`github.com/gsailing19/agentsense`, `agentsense.net`). 若本地存在 `docs/STATUS.md` 则先阅读，再进行代码修改或构建发布。
 
----
+## 一、不可违背的 6 条工程铁律
+1. **先定功能 → 再定交互/UI → 最后写代码**：未经用户拍板 `docs/PRD_v2.md` 和 UI 方案前，不擅自大改 `app/src/` 或 `app/src-tauri/`。
+2. **Contract-First IPC**：禁止手写跨 IPC 类型；任何 Tauri Command 变更必走 `contracts/tauri-commands.yaml` → `npx tsx scripts/generate-from-contract.ts` → `bash scripts/check_contract.sh`。
+3. **单一统计口径（SSOT）**：概览、卡片、详情与状态栏数字必须源自同一聚合 Selector。
+4. **UI 视觉验收门禁**：所有桌面或 `site/` 网页 UI 改动必须实际渲染并截图核查（明暗双模清晰、无遮挡、ELI5 大白话易懂）。
+5. **100% 本地优先与公开仓洁净**：默认 100% 离线扫描；BYOK Key 仅存 macOS Keychain；扫描命中密钥自动脱敏；公开提交严格排除 `MEMO.md`、`MONETIZATION_MEMO.md`、`审计/`、`讨论/`、`.agents/local/` 与本机路径。
+6. **客观验证**：代码改动必跑 `bash scripts/check.sh`（网站改动跑 `site/` 构建校验），长日志重定向到 `tmp/`。
 
-## 一、项目级 Skills（`.agents/skills/` 按需渐进加载）
-
-| Skill | 路径 | 适用场景 |
-|---|---|---|
-| `agentsense-build-verify` | `.agents/skills/agentsense-build-verify/SKILL.md` | Contract 生成与一致性检查、`scripts/check.sh`、`cargo test`、Tauri 本地构建与签名公证预检 |
-| `agentsense-ui-qa` | `.agents/skills/agentsense-ui-qa/SKILL.md` | AgentSense v2 清新/ELI5 看板 UI 的实际渲染截图核查、统计口径一致性与布局缺陷排查 |
-| `dsh-flash-worker` | `.agents/skills/dsh-flash-worker/SKILL.md` | 由 Antigravity（架构/审查）交互式指挥本机 DeepSeek Harness + `deepseek-v4.1-flash` 执行低歧义机械编码/测试/样板活 |
-
----
-
-## 二、Antigravity 能力与模型分工路由
-
-| 工作类型 | 推荐执行路径 | 说明 |
-|---|---|---|
-| **产品规划、红海功能取舍、PRD 定案、架构设计** | **Antigravity 主脑（高推理模型）直接主导** | 结合 `ask_question` 做聚焦决策访谈，落盘 `docs/PRD_v2.md` 与 `decisions/` ADR |
-| **竞品与开源生态调研** | **GitHub 优先**（`gh search repos`）+ `search_web`；大范围并行调研委派 `research` 子代理 | 先核查 GitHub 高星方案，明确「直接借鉴 / 做减法 / 差异化补位」 |
-| **UI/UX 视觉设计与前端交互原型** | **Antigravity 主脑直接主导**，调用全局技能 `gemini-frontend-design`、`modern-web-guidance`、`eli5` | 追求**清新、直观、零黑话**的原生 macOS 质感，不委托低智模型自由发挥 UI 审美 |
-| **UI 视觉验收与真实交互点击** | 激活 `agentsense-ui-qa` + `browser` 子代理 / 截图 `read_file` 目视检查 | 逐屏核验无遮挡、无空白浪费、全屏计数一致、暗/亮模式可读 |
-| **低歧义批量/机械编码、单测补齐、脚手架搬运** | 可按需激活 `dsh-flash-worker`，调用本机 `dsh --profile headless`（`deepseek-v4.1-flash`）交互式执行 | **严格执行「主脑派清晰任务单 → DSH 执行/提问 → 主脑审 `git diff` 并用 `--session-id` 追问或纠偏 → 跑 `check.sh` 验收」** |
-
----
-
-## 三、上下文与安全边界
-
-- **大日志隔离**：`cargo build`、`cargo test`、`pnpm tauri build` 等长日志输出重定向到 `tmp/`（已 `.gitignore`），只读取失败切片。
-- **阶段切换零漂移**：每完成一个大阶段（Phase 1 定案 / Phase 2 UI 验收 / Phase 3 核心交付），先更新 `docs/PRD_v2.md` 与 `DEVLOG.md`，再视上下文健康度决定继续或交接新会话。
-- **公开仓库洁净度**：对外推向 `github.com/gsailing19/agentsense` 前，务必核查 `.gitignore` 与 `git status`，确保不夹带本机路径、私人策略备忘、机器专属覆盖层（`.agents/local/`）或任何凭据。
+## 二、开发协作与项目级 Skills
+- **协作分工**：产品规划、PRD 定案（`docs/PRD_v2.md`）、IPC 契约与原生 macOS 暖调 UI 审美（清新直观、零技术黑话）需先锁定方案并严格把关；纯逻辑实现与单元测试须明确文件边界并通过 `scripts/check.sh` 客观校验后合入（若本地存在 `.agents/local/` 私有配置则一并遵循）。
+- **内置 Skills（`.agents/skills/`）**：`agentsense-build-verify`（构建与公证校验）、`agentsense-ui-qa`（看板 UI 视觉与统计口径核查）。
+- **按需详情（v2 差异化、目录地图与完整 CLI 命令）**：`.agents/rules/product-vision-and-commands.md`
