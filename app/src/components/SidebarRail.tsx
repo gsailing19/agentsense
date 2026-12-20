@@ -3,7 +3,7 @@ import type { ByokConfig } from "../lib/contract.generated";
 import { formatTokens, type CheckupMetrics } from "../lib/metrics";
 import { getProviderPreset, getProviderShortLabel } from "../lib/providers";
 
-export type NavChapter = "report" | "bills" | "upgrades" | "quarantine";
+export type NavChapter = "report" | "bills" | "upgrades" | "quarantine" | "backup";
 
 interface SidebarRailProps {
   nav: NavChapter;
@@ -75,6 +75,24 @@ function NavIcon({ kind }: { kind: NavChapter }) {
           />
         </svg>
       );
+    case "backup":
+      return (
+        <svg className="nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path
+            d="M8 2.2 13 4.2v3.7c0 3.1-2.1 5.1-5 6-2.9-.9-5-2.9-5-6V4.2L8 2.2Z"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M6.1 8.1 7.5 9.5 10.2 6.6"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
   }
 }
 
@@ -105,6 +123,11 @@ export function SidebarRail({
     { id: "bills", label: isZh ? "Token 账单" : "Token Bills", count: metrics.agents.length },
     { id: "upgrades", label: isZh ? "官方升级" : "Upgrades", count: metrics.counts.upgrade },
     { id: "quarantine", label: isZh ? "隔离区" : "Quarantine", count: quarantineCount },
+    {
+      id: "backup",
+      label: isZh ? "备份与防绑死" : "Backup & Portability",
+      count: metrics.portability.issueCount,
+    },
   ];
 
   return (
@@ -137,6 +160,7 @@ export function SidebarRail({
               key={item.id}
               type="button"
               className="nav-btn"
+              title={item.label}
               aria-current={nav === item.id ? "page" : undefined}
               onClick={() => onSelectNav(item.id)}
             >
@@ -149,7 +173,7 @@ export function SidebarRail({
           ))}
         </nav>
 
-        <div className="rail-section-title">{isZh ? "已装助手" : "Agents"}</div>
+        <div className="rail-section-title">{isZh ? "已装 AI Agent" : "Agents"}</div>
         <div className="agent-mini-list tabular">
           {metrics.agents.length === 0 ? (
             <div
@@ -223,7 +247,7 @@ export function SidebarRail({
 
         <div className="rail-actions">
           <button type="button" className="rail-link" onClick={onOpenExport}>
-            {isZh ? "导出" : "Export"}
+            {isZh ? "导出报告" : "Export Report"}
           </button>
           <button type="button" className="rail-link" onClick={onOpenPrefs}>
             {isZh ? "设置 ⌘," : "Settings ⌘,"}

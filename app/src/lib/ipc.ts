@@ -4,7 +4,8 @@
 
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { ResolvedLocale } from "../contexts/LocaleContext";
-import type { ByokConfig, CheckupReport, ContractEventPayload, CuratedRulesInfo, QuarantineRecord } from "./contract.generated";
+import { export_local_backup, preview_local_backup } from "./contract.generated";
+import type { BackupAssetItem, BackupExportResult, BackupPreview, ByokConfig, CheckupReport, ContractEventPayload, CuratedRulesInfo, QuarantineRecord } from "./contract.generated";
 
 export function isTauriRuntime(): boolean {
   return (
@@ -207,7 +208,7 @@ export function buildDevPreviewFixture(locale: ResolvedLocale = "zh"): {
             name: "filesystem",
             config_path: "~/.claude.json",
             command: "npx",
-            args: ["-y", "@modelcontextprotocol/server-filesystem@0.6.2"],
+            args: ["-y", "@modelcontextprotocol/server-filesystem@0.6.2", "~/Projects"],
             estimated_tokens: 420,
             has_secret_risk: false,
             unpinned_dynamic: false,
@@ -274,8 +275,8 @@ export function buildDevPreviewFixture(locale: ResolvedLocale = "zh"): {
             name: "code-review",
             dir_name: "code-review",
             description: "Structured pull request review guide",
-            path: "~/.claude/skills/code-review",
-            source_tier: "user",
+            path: "~/.agents/skills/code-review",
+            source_tier: "shared",
             scope: "global",
             is_symlink: false,
             symlink_broken: false,
@@ -283,7 +284,7 @@ export function buildDevPreviewFixture(locale: ResolvedLocale = "zh"): {
             body_bytes: 3400,
             content_hash: "cr000001",
             trimmable: false,
-            status_note: zh ? "正常" : "Healthy",
+            status_note: zh ? "跨工具复用" : "Shared",
           },
         ],
       },
@@ -344,8 +345,8 @@ export function buildDevPreviewFixture(locale: ResolvedLocale = "zh"): {
             name: "rust-audit",
             dir_name: "rust-audit",
             description: "Cargo workspace safety & benchmark helper",
-            path: "~/.codex/skills/rust-audit",
-            source_tier: "user",
+            path: "~/.agents/skills/rust-audit",
+            source_tier: "shared",
             scope: "global",
             is_symlink: false,
             symlink_broken: false,
@@ -353,7 +354,7 @@ export function buildDevPreviewFixture(locale: ResolvedLocale = "zh"): {
             body_bytes: 4120,
             content_hash: "rs123456",
             trimmable: false,
-            status_note: zh ? "正常" : "Healthy",
+            status_note: zh ? "跨工具复用" : "Shared",
           },
         ],
       },
@@ -461,7 +462,7 @@ export function buildDevPreviewFixture(locale: ResolvedLocale = "zh"): {
         affected_skill_ids: ["cc-cf", "cx-cf"],
         target_paths: ["~/.claude/skills/cloudflare", "~/.codex/skills/cloudflare"],
         tech_detail: zh
-          ? "规则: UPG-02（同助手已安装官方插件 Cloudflare 官方插件集）\n待停用副本:\n- [Claude Code] ~/.claude/skills/cloudflare\n- [Codex] ~/.codex/skills/cloudflare\n停用后移至 ~/.agentsense/quarantine/，随时可还原"
+          ? "规则: UPG-02（同 AI Agent 已安装官方插件 Cloudflare 官方插件集）\n待停用副本:\n- [Claude Code] ~/.claude/skills/cloudflare\n- [Codex] ~/.codex/skills/cloudflare\n停用后移至 ~/.agentsense/quarantine/，随时可还原"
           : "Rule: UPG-02 (Official Cloudflare plugin installed)\nCopies to disable:\n- [Claude Code] ~/.claude/skills/cloudflare\n- [Codex] ~/.codex/skills/cloudflare\nMoves atomically to ~/.agentsense/quarantine/ with instant restore.",
         diagram: {
           grid_compact: false,
@@ -587,4 +588,121 @@ export function buildDevPreviewFixture(locale: ResolvedLocale = "zh"): {
   };
 
   return { report, quarantine, byokConfig, rulesInfo };
+}
+
+function backupBasename(rawPath: string): string {
+  const parts = rawPath.replace(/\\/g, "/").split("/");
+  return parts[parts.length - 1] || "file";
+}
+
+export function buildDevBackupPreview(): BackupPreview {
+  const { report } = buildDevPreviewFixture("zh");
+  const assets: BackupAssetItem[] = [];
+  const seenSources = new Set<string>();
+  let redactedSecretCount = 0;
+
+  const pushAsset = (item: Omit<BackupAssetItem, "id">) => {
+    if (seenSources.has(item.source_path)) return;
+    seenSources.add(item.source_path);
+    assets.push({ id: `dev-asset-${assets.length + 1}`, ...item });
+  };
+
+  for (const agent of report.agents) {
+    for (const instruction of agent.instruction_files) {
+      pushAsset({
+        kind: "instruction",
+        agent_id: agent.id,
+        display_name: agent.display_name,
+        source_path: instruction.path,
+        archive_path: `agents/${agent.id}/instruction/${backupBasename(instruction.path)}`,
+        bytes: instruction.bytes,
+        estimated_tokens: instruction.estimated_tokens,
+        redacted: false,
+      });
+    }
+    for (const skill of agent.skills) {
+      pushAsset({
+        kind: "skill",
+        agent_id: agent.id,
+        display_name: agent.display_name,
+        source_path: skill.path,
+        archive_path: `agents/${agent.id}/skill/${skill.dir_name}`,
+        bytes: skill.body_bytes,
+        estimated_tokens: skill.meta_tokens,
+        redacted: false,
+      });
+    }
+    const seenConfigs = new Set<string>();
+    for (const server of agent.mcp_servers) {
+      if (seenConfigs.has(server.config_path)) continue;
+      seenConfigs.add(server.config_path);
+      const redacted = agent.mcp_servers.some(
+        (item) => item.config_path === server.config_path && item.has_secret_risk,
+      );
+      if (redacted) redactedSecretCount += 1;
+      pushAsset({
+        kind: "mcp_config",
+        agent_id: agent.id,
+        display_name: agent.display_name,
+        source_path: server.config_path,
+        archive_path: `agents/${agent.id}/mcp_config/${backupBasename(server.config_path)}`,
+        bytes: redacted ? 3180 : 1260,
+        estimated_tokens: server.estimated_tokens,
+        redacted,
+      });
+    }
+  }
+
+  const totalBytes = assets.reduce((sum, asset) => sum + asset.bytes, 0);
+  const agentCount = new Set(assets.map((asset) => asset.agent_id)).size;
+  const archiveName = "AgentSense-Backup-20261220-105200.zip";
+
+  return {
+    generated_at: "2026-12-20T10:52:00+08:00",
+    archive_name: archiveName,
+    target_dir: "~/Downloads",
+    suggested_path: `~/Downloads/${archiveName}`,
+    agent_count: agentCount,
+    asset_count: assets.length,
+    file_count: assets.length,
+    total_bytes: totalBytes,
+    redacted_secret_count: redactedSecretCount,
+    assets,
+    excluded: [],
+  };
+}
+
+function buildDevBackupExportResult(preview: BackupPreview): BackupExportResult {
+  const mockSha = Array.from(
+    { length: 64 },
+    (_, index) => "0123456789abcdef"[(index * 7 + 3) % 16],
+  ).join("");
+  return {
+    archive_name: preview.archive_name,
+    archive_path: preview.suggested_path,
+    asset_count: preview.asset_count,
+    file_count: preview.file_count,
+    bytes: Math.max(2048, Math.round(preview.total_bytes * 0.55)),
+    sha256: mockSha,
+    redacted_secret_count: preview.redacted_secret_count,
+    exported_at: "2026-12-20T10:52:04+08:00",
+  };
+}
+
+export function buildDevExportedBackup(): BackupExportResult {
+  return buildDevBackupExportResult(buildDevBackupPreview());
+}
+
+export async function previewLocalBackup(): Promise<BackupPreview> {
+  if (!isTauriRuntime()) {
+    return buildDevBackupPreview();
+  }
+  return preview_local_backup();
+}
+
+export async function exportLocalBackup(): Promise<BackupExportResult> {
+  if (!isTauriRuntime()) {
+    return buildDevBackupExportResult(buildDevBackupPreview());
+  }
+  return export_local_backup();
 }

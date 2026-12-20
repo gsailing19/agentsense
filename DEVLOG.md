@@ -2,6 +2,15 @@
 
 > AgentSense 的开发活动日志，按日期倒序记录。每次对代码、配置、文档的实质改动记一条。
 
+## [2026-12-20] v0.3.0 — Local Redacted Backup, Cross-Agent Portability & Unified AI Agent Terminology
+
+- **版本升级与后端收口**：将 `Cargo.toml`、`tauri.conf.json`、`package.json`、`AboutDialog.tsx` 统一升至 `0.3.0`（`Cargo.lock` 由 `cargo check`/`cargo test` 同步根包版本，不动第三方依赖）；`byok.rs` User-Agent 改为 `concat!("AgentSense/", env!("CARGO_PKG_VERSION"))`，中文 BYOK 诊断提示词统一为「本地多 AI Agent 配置诊断顾问」，实时应用代码中不再出现「助手」字样。
+- **备份与防绑死体验打磨**：`BackupView.tsx` 新增 `hasReport` / `scanning` / `scanProgress` / `scanError` / `onRunCheckup` 属性，补充暖调空态卡片（`开始扫描` / `Run Checkup`）、扫描进度卡片、`role="alert"` 重试按钮及导出中禁用护栏；页头与分类拆解统一读取同一份 `backupPreview` 快照，杜绝数字分叉。`App.tsx` 在首次自动扫描完成后刷新备份预览，在隔离/还原/彻底移除后同步刷新预览并清空旧导出结果，在重新扫描及切换章节时清除导出错误；全局 `⌘1`–`⌘5`/`⌘R` 快捷键在任意模态弹窗打开时自动让行。
+- **文案与预览数据一致性**：概览摘要条中文按钮统一为「备份与防绑死 ›」；侧栏导航项补齐 `title` 悬浮提示，底部按钮改为「导出报告 / Export Report」；`metrics.ts` 防绑死体检剔除已被静态升级/精简处方覆盖的可精简技能，`ipc.ts` 的 `?demo=1` 演示数据同步为 4 个 AI Agent、17 项可备份资产、1 处自动脱敏密钥、3 条高信号防绑死建议（可迁移健康分 78）并支持可选 `?exported=1` 预览态。
+- **官网展示、`/privacy/` 与 SEO/GEO**：升级 `site/index.html` 的 v0.3 元描述、JSON-LD `SoftwareApplication`（`softwareVersion: 0.3.0` + 5 条 `featureList`）、四标签截图画廊（概览 / Token 账单 / 备份与防绑死 / BYOK 与隐私，明暗双模与移动端 2×2 网格）与六卡隐私网格，移除过期体积表述；新增双语 `site/privacy/index.html`（与首页共享 `agentsense-lang` 语言偏好、完整 OG/Twitter、Pareto Arc `#org` + `#founder` + `WebPage` + `BreadcrumbList` JSON-LD，含本地脱敏备份导出说明）；`scripts/build_mcp_observatory.py` 与 `scripts/sync_site_seo.py` 纳入 `/privacy/`（总计 53 个规范页 = 3 个核心页 + 50 个详情页），基准文档页脚补齐 Privacy 链接并重新生成 `llms.txt`、Atom 与分片 Sitemap；同步更新 `test_site_seo.py` 与 `test_mcp_observatory.py` 断言。
+- **公开文档与规格整理**：`README.md` / `README_zh.md` 增补「一键脱敏安全备份与跨 AI Agent 防绑死体检」特性、备份与防绑死截图、5 章节 SSOT 口径、离线脱敏备份安全承诺与目录树；`CHANGELOG.md` 新增 `0.3.0` 条目；`docs/PRD_v2.md` 与 `docs/DESIGN_v2.md` 更新历史 Bold Eye A 说明并标注当前方案 C · 陶土液态玻璃（Terracotta Liquid Glass），统一「在访达查看」表述；`.agents/rules/product-vision-and-commands.md` 目录地图补齐 `BackupView.tsx`、`backup.rs` 与 `site/` SEO/基准脚本；`.gitignore` 排除本地 `docs/STATUS.md` 与 `.wrangler/`。
+- **验证**：`bash scripts/check.sh` 退出 0（TypeScript、`cargo check` 与 `check_contract.sh` 全绿）；`(cd app/src-tauri && cargo test)` 退出 0（76 passed, 0 failed, 1 ignored）；`(cd app && pnpm build)` 退出 0；`python3 -W error -m unittest scripts/test_site_seo.py scripts/test_mcp_observatory.py -v` 退出 0（9 tests OK）；`python3 -W error scripts/sync_site_seo.py --sync --audit` 0 violations；`python3 -W error scripts/build_mcp_observatory.py --check` 通过。
+
 ## [2026-12-06] v0.2.2 — Design Skill 品牌图标全面升级（方案 C · 陶土液态玻璃）
 
 - **品牌视觉统一落地**：经 `design` 技能三方向视觉探索（曜石精工透镜 / 暖陶减法切面 / 陶土液态玻璃）与 4 场景实景对比板拍板定稿 **方案 C · 陶土液态玻璃（Terracotta Liquid Glass）**，彻底替换 v1 遗留紫蓝扁平图标。
@@ -18,7 +27,7 @@
 
 ## [2026-12-06] Apple Developer ID 签名、macOS 公证闭环与 v0.2.0 正式公证版替换发布
 
-- **Developer ID 证书与云端防丢失备份**：在 Team `75MYQUUV4H` 下通过 CSR 签发 `Developer ID Application: Hang Ge (75MYQUUV4H)`（G2 Sub-CA，ID `67N8XQU799`，有效期至 `2028-01-05`），导出含 Apple Developer ID G2 中间证书链的 macOS 兼容 PKCS#12 导入本机钥匙串，并将加密 `.p12`、`.cer`、`.csr` 备份至私有 Google Drive（仅本人 `owner` 权限，密码隔离保管）。
+- **Developer ID 证书与云端防丢失备份**：在 Team `75MYQUUV4H` 下通过 CSR 签发 `Developer ID Application` 证书（G2 Sub-CA，ID `67N8XQU799`，有效期至 `2028-01-05`），导出含 Apple Developer ID G2 中间证书链的 macOS 兼容 PKCS#12 导入本机钥匙串，并将加密 `.p12`、`.cer`、`.csr` 备份至私有 Google Drive（仅本人 `owner` 权限，密码隔离保管）。
 - **签名与公证工程化升级**：
   - [app/src-tauri/tauri.conf.json](app/src-tauri/tauri.conf.json)：将 `bundle.macOS.signingIdentity` 由硬编码 `"-"` 改为 `null`，自动响应 `APPLE_SIGNING_IDENTITY` 真证书签名；[scripts/build-app.sh](scripts/build-app.sh) 在未设置该变量时自动以 `--config` 降级回 ad-hoc `"-"`，保持开源贡献者零配置本地构建体验。
   - [scripts/sign-and-notarize.sh](scripts/sign-and-notarize.sh)：升级支持 App Store Connect API Key（`.p8` + `APPLE_API_KEY` + `APPLE_API_ISSUER`）优先公证，保留传统 Apple ID 降级，新增 `status: Accepted` 强校验、重复公证跳过检测与 `codesign` / `stapler` / `spctl` 全项验真。
@@ -51,7 +60,7 @@
 - **真机实测揪出并根治 4 项高价值缺陷**：
   1. **`UPG-02` 跨助手误停用保护**（[app/src-tauri/src/auditor.rs](app/src-tauri/src/auditor.rs)）：改为严格按同助手 (`agent_id`) 匹配已装插件，防止 A 助手（如 Antigravity）已装 Cloudflare 插件却误导用户停用 B 助手（Claude Code / Codex）的散装技能；未装插件的助手正确流向 `UPG-01` 官方升级引导，并补齐 [data/curated-upgrades.json](data/curated-upgrades.json) 中 Cloudflare 官方技能映射，同时在 `RED-01/02` 与 `TOK-02` 跳过已被 `UPG-01` 覆盖的旧副本以消除刷屏噪音。
   2. **`SEC-02`/`SEC-04` 官方插件隔离保护**（[app/src-tauri/src/auditor.rs](app/src-tauri/src/auditor.rs)）：`Plugin` / `Builtin` 官方托管技能不再生成高风险 `quarantine` 动作或计入可精简 Token，降级为只读 `打开位置` 提示，避免破坏宿主插件包目录。
-  3. **BYOK 元数据内嵌路径脱敏**（[app/src-tauri/src/byok.rs](app/src-tauri/src/byok.rs)）：自动将技能 `description` 正文中用户手写的 `/Users/<name>/...`、`/home/<name>/...`、`C:\Users\<name>\...` 脱敏为 `~/...`，并收紧单条描述至 100 字符；实机预览 grep 验证零本机路径与零密钥残留。
+  3. **BYOK 元数据内嵌路径脱敏**（[app/src-tauri/src/byok.rs](app/src-tauri/src/byok.rs)）：自动将技能 `description` 正文中用户手写的本机用户主目录路径、`/home/<name>/...`、`C:\Users\<name>\...` 脱敏为 `~/...`，并收紧单条描述至 100 字符；实机预览 grep 验证零本机路径与零密钥残留。
   4. **内置规则表状态修正**（[app/src-tauri/src/lib.rs](app/src-tauri/src/lib.rs)）：移除首次启动向 `app_data_dir` 冗余拷贝内置 `curated-upgrades.json` 的旧逻辑，仅在真正联网同步并写入 `curated_rules_updated_at` 后标为 `cached_remote`，避免内置版误显「已更新」及覆盖后续升级内置规则。
 - **最终客观验证**：`bash scripts/check.sh` 退出 0；`cargo test` **64 passed, 0 failed, 1 ignored**（新增跨助手 `UPG-02` 隔离保护、官方插件 `SEC-02` 保护与 BYOK 内嵌路径脱敏单测）；`real_host_readonly_smoke` 通过（399 ms、6 Agent、28 条处方、3,715 可省 tok、SSOT 恒等式 100% 成立）；`pnpm build` 通过。
 
@@ -652,7 +661,7 @@ API collectors → inventory.json → cross_agent.py (API 跳过) → recommend.
 - **docs**: 4 份 agent UI 设计报告存入 `plans/` 目录作为实施参考
 - **infra**: 3 个专用 sub-agent 定义文件更新（tauri-frontend 232 行 / tauri-backend 138 行 / tauri-reviewer 111 行），每个嵌入 DESIGN.md 引用
 - **infra**: `CLAUDE.md` Agent 调度协议完整定义（Agent 速查表 + 5 条调度规则 + 前后端协作并发/串行判断 + 接口合约要求）
-- **infra**: `fs/CLAUDE.md` 更新为"AgentSense 产品协同"章节（4 条协同规则：读 DESIGN.md → 写灵感 → 读调度协议 → 同步 DEVLOG）
+- **infra**: 协同工作区配置更新为"AgentSense 产品协同"章节（4 条协同规则：读 DESIGN.md → 写灵感 → 读调度协议 → 同步 DEVLOG）
 - **docs**: 三份讨论记录存档到 `讨论/` 目录
 >
 > 格式约定：
@@ -663,9 +672,9 @@ API collectors → inventory.json → cross_agent.py (API 跳过) → recommend.
 >
 > 受众：开发者、协作者、未来的自己。
 
-## [2026-05-26] fs 项目协同规则同步
+## [2026-05-26] 跨工作区协同规则同步
 
-- **docs**: 更新 `../fs/CLAUDE.md` 的"AI 生态监控项目"章节 → 重写为"AgentSense 产品协同"，加入 DESIGN.md 引用 + 4 条协同规则（读 DESIGN.md → 写灵感 → 读调度协议 → 同步 DEVLOG）
+- **docs**: 更新关联本地工作区的协同规则章节 → 重写为"AgentSense 产品协同"，加入 DESIGN.md 引用 + 4 条协同规则（读 DESIGN.md → 写灵感 → 读调度协议 → 同步 DEVLOG）
 
 - **infra**: 创建 3 个专用 sub-agent 定义文件（`.claude/agents/tauri-frontend.md` 232 行, `tauri-backend.md` 138 行, `tauri-reviewer.md` 111 行），每个嵌入了项目特有的设计约束和交互规则
 - **infra**: CLAUDE.md 新增"Agent 调度协议"章节（Agent 速查表 + 5 条调度规则 + 前后端协作并发/串行判断 + 接口合约要求 + 红队评审流程）
@@ -842,7 +851,7 @@ API collectors → inventory.json → cross_agent.py (API 跳过) → recommend.
 
 ## [2026-05-25] Cloudflare 域名配置全套完成 + Apple 签名公证说明
 
-- **infra**: agentsense.net 完整配置：DNS（6 条记录）+ CDN 全站代理 + SSL Full (strict) + HTTPS 自动跳转 + DNSSEC + Email Routing（contact@/sponsor@ → Gmail）。API 密钥安全存放于 fs 项目 `.claude/` 目录
+- **infra**: agentsense.net 完整配置：DNS（6 条记录）+ CDN 全站代理 + SSL Full (strict) + HTTPS 自动跳转 + DNSSEC + Email Routing（contact@/sponsor@ → Gmail）。API 密钥隔离存放于本地受限目录（不入库）
 - **docs**: 新增 MEMO.md "Apple 代码签名 + 公证"子节，解释签名（防伪封条）/公证（Apple 安全扫描）的含义、$99/年 Developer Program 开通流程、各阶段是否需要签名公证的对照表、CI/CD 自动化思路
 
 ## [2026-05-25] Phase 2 多 agent 扫描：Tier 2 四 agent collector 就绪
@@ -860,12 +869,12 @@ API collectors → inventory.json → cross_agent.py (API 跳过) → recommend.
 - **feature**: 新建 `scripts/behavior_analysis.py`（~480 行，零新依赖）——三阶段文件扫描 + 标题驱动 CLAUDE.md 解析 + 6 类活动签名加权分类 + 主领域工具缺口检测
 - **feature**: 活动分类体系（6 签名）：quantitative_analysis / content_writing / ecommerce_ops / agent_automation / personal_finance / data_monitoring
 - **feature**: 权重修正（经红队讨论）：CLAUDE.md 意图 40% + 文件扩展名 35% + 标记文件 25%（而非原方案的 60/25/15），解决了 .jpg 文件误导分类的问题
-- **feature**: 三阶段文件扫描 + 硬上限（MAX_FILES_PER_DIR=200, MAX_TOTAL_FILES=500），chan 的 19008 个 .npy 文件在 0.02s 内完成
+- **feature**: 三阶段文件扫描 + 硬上限（MAX_FILES_PER_DIR=200, MAX_TOTAL_FILES=500），某 19,008 个 `.npy` 文件的大型本地数据仓在 0.02s 内完成
 - **feature**: 缓存策略——inventory mtime 未变时跳过重跑（二次运行 0.04s vs 首次 0.3s）
 - **feature**: 冷启动三级降级——空项目跳过 / 无 CLAUDE.md 标记 unmanaged / 低置信度分类
 - **feature**: 洞察类型精简——4 种（activity_classification / tool_usage_gap / unmanaged_project / file_pattern_anomaly），砍掉噪音型的 recency_alert
 - **infra**: `recommend.py` 集成——`run()` 中加载 `behavior_analysis.json` 并合并 `behavior_insights` 到输出；Pipeline 全流程：gap_fills(1) + alternatives(4) + trending(32) + cross_agent(9) + behavior(9)
-- **verify**: 12 项目扫描 → 9 条洞察，7/9 正确分类（ai/cc Agent自动化, dashi 数据监控, dianshang 电商, write 内容写作, chan 量化, fs 个人财务），2 个 borderline（ccconnect/zq）正确标注中等置信度；缓存命中 0.04s
+- **verify**: 12 个本地测试项目扫描 → 9 条洞察，7/9 正确分类（覆盖 Agent 自动化、数据监控、电商运营、内容写作、量化研究、财务分析等 6 类样本），2 个 borderline 项目正确标注中等置信度；缓存命中 0.04s
 
 ## [2026-05-25] Phase 2 跨 agent 盲区补全：core engine 就绪
 
@@ -985,7 +994,7 @@ API collectors → inventory.json → cross_agent.py (API 跳过) → recommend.
 
 - **docs**: 创建四层文档体系（MEMO + DEVLOG + CHANGELOG + decisions/），基于 Common Changelog + ADR + DEVLOG 行业标准（新增 decisions/0001~0005 共 5 个 ADR 文件、DEVLOG.md、CHANGELOG.md）
 - **docs**: 精简 MEMO.md，移除已完成功能清单和决策记录表，只保留战略蓝图内容
-- **docs**: 更新 ai/CLAUDE.md、fs/CLAUDE.md、dashi/CLAUDE.md，加入文档体系引用和自动更新规则
+- **docs**: 更新多个本地项目的文档体系引用和自动更新规则
 - **strategy**: MEMO.md 修正产品形态结论：从"放弃桌面管家"更正为"桌面 App 是正确外壳"，V4 结论从"放弃"翻转为"重新评估"
 - **strategy**: 竞品调研结论更新：那五款桌面工具是"配置管理器"，我们是"情报顾问"，品类不同赛道空白
 
@@ -1005,7 +1014,7 @@ API collectors → inventory.json → cross_agent.py (API 跳过) → recommend.
 
 - **feature**: Claude Code 本地和 npm 均升级到 2.1.150（`pipeline_ai_runner.py`）
 - **feature**: 资产增长到 6 个项目、18 个项目级 skills、5 个 MCP 服务器、22 个全局 skills、14 个全局 plugins（`skill_auditor.py`）
-- **feature**: 新增 fs 项目 debt-optimizer skill 和 cc 项目 luma-volcengine MCP
+- **feature**: 补齐跨工作区示例 skill 与 MCP 工具扫描样本识别
 - **feature**: 空白领域从 3 个减少到 2 个（安全从空白变为基础覆盖）（`recommend.py`）
 
 ## [2026-05-22] 自进化引擎开发

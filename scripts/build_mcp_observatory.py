@@ -2408,6 +2408,7 @@ def _footer(js_version: str) -> str:
         '  <div class="footer-links">\n'
         '    <a href="/">Home</a>\n'
         '    <a href="/benchmarks/">MCP Benchmarks</a>\n'
+        '    <a href="/privacy/">Privacy</a>\n'
         '    <a href="https://github.com/gsailing19/agentsense/blob/main/data/mcp-observatory/top50_mcp_servers.json" target="_blank" rel="noopener">Public Dataset</a>\n'
         '    <a href="https://github.com/gsailing19/agentsense/releases/latest" target="_blank" rel="noopener">Releases</a>\n'
         '  </div>\n'
@@ -2837,7 +2838,7 @@ def _render_llms(dataset: dict[str, Any]) -> str:
     lines = [
         "# AgentSense",
         "",
-        "> Local checkup & subtraction advisor for AI coding agents. Offline pure-Rust macOS app (v0.2.2, MIT open source) that finds token bloat, duplicate skills, outdated copies, and stray secrets.",
+        "> Local checkup & subtraction advisor for AI coding agents. Offline pure-Rust macOS app (v0.3.0, MIT open source) that finds token bloat, duplicate skills, outdated copies, and stray secrets, checks cross-Agent portability, and exports one-click offline secret-redacted backup ZIPs.",
         "",
         "## MCP Context-Tax Observatory",
         "",
@@ -2875,6 +2876,7 @@ def _render_llms(dataset: dict[str, Any]) -> str:
         "## AgentSense app",
         "",
         "- Website: https://agentsense.net/",
+        "- Privacy Policy: https://agentsense.net/privacy/",
         "- Download for macOS: https://github.com/gsailing19/agentsense/releases/latest",
         "- Source: https://github.com/gsailing19/agentsense (MIT License)",
         "",

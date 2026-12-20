@@ -84,11 +84,11 @@ export function AboutDialog({ open, rulesVersion, onClose }: AboutDialogProps) {
               marginBottom: "4px",
             }}
           >
-            AgentSense 0.2.2
+            AgentSense 0.3.0
           </div>
           <p style={{ margin: "0 0 14px", color: "var(--ink-2)", fontSize: "13px" }}>
             {isZh
-              ? "本地多 AI 助手上下文体检与精简工具"
+              ? "本地多 AI Agent 上下文体检与精简工具"
               : "Local checkup & subtraction advisor for AI agents"}
           </p>
           <div

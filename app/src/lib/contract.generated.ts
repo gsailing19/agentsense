@@ -201,6 +201,49 @@ export interface CheckupProgressEvent {
   total: number;
 }
 
+export interface BackupAssetItem {
+  id: string;
+  kind: "instruction" | "skill" | "mcp_config";
+  agent_id: string;
+  display_name: string;
+  source_path: string;
+  archive_path: string;
+  bytes: number;
+  estimated_tokens: number;
+  redacted: boolean;
+}
+
+export interface BackupExcludedItem {
+  source_path: string;
+  agent_id: string;
+  reason: "secret_risk" | "broken_symlink" | "unreadable" | "outside_allowlist";
+}
+
+export interface BackupPreview {
+  generated_at: string;
+  archive_name: string;
+  target_dir: string;
+  suggested_path: string;
+  agent_count: number;
+  asset_count: number;
+  file_count: number;
+  total_bytes: number;
+  redacted_secret_count: number;
+  assets: BackupAssetItem[];
+  excluded: BackupExcludedItem[];
+}
+
+export interface BackupExportResult {
+  archive_name: string;
+  archive_path: string;
+  asset_count: number;
+  file_count: number;
+  bytes: number;
+  sha256: string;
+  redacted_secret_count: number;
+  exported_at: string;
+}
+
 // ── Type-safe Command Wrappers ──
 
 export async function run_checkup(scanRoot?: string, locale?: string): Promise<CheckupReport> {
@@ -281,6 +324,14 @@ export async function sync_native_menu(locale: string): Promise<void> {
 
 export async function get_proxy_state(): Promise<ProxyState> {
   return invoke("get_proxy_state");
+}
+
+export async function preview_local_backup(): Promise<BackupPreview> {
+  return invoke("preview_local_backup");
+}
+
+export async function export_local_backup(): Promise<BackupExportResult> {
+  return invoke("export_local_backup");
 }
 
 // ── Event Payload Map ──

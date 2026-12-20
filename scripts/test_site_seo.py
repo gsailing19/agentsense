@@ -73,22 +73,24 @@ class TestAgentSenseSiteSeo(unittest.TestCase):
             self.assertEqual(info["hub.url"], "https://agentsense.net/atom.xml")
             self.assertEqual(info["changed_count"], 30)
 
-    def test_sharded_sitemaps_have_exact_52_url_parity(self) -> None:
+    def test_sharded_sitemaps_have_exact_53_url_parity(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             site_copy = Path(tmp) / "site"
             shutil.copytree(ROOT / "site", site_copy)
             records = sync_site_seo.sync_feeds(site_dir=site_copy, stamp="2026-12-17")
-            self.assertEqual(len(records), 52)
-            self.assertEqual(len(sync_site_seo.discover_pages(site_copy)), 52)
+            self.assertEqual(len(records), 53)
+            self.assertEqual(len(sync_site_seo.discover_pages(site_copy)), 53)
             self.assertEqual(sync_site_seo.audit_site(site_copy), [])
             core = sync_site_seo._sitemap_locs(site_copy / "sitemap-core.xml")
             bench = sync_site_seo._sitemap_locs(site_copy / "sitemap-benchmarks.xml")
             all_locs = sync_site_seo._sitemap_locs(site_copy / "sitemap.xml")
-            self.assertEqual(len(core), 2)
+            self.assertEqual(len(core), 3)
             self.assertEqual(len(bench), 50)
-            self.assertEqual(len(all_locs), 52)
-            self.assertEqual(len(set(all_locs)), 52)
+            self.assertEqual(len(all_locs), 53)
+            self.assertEqual(len(set(all_locs)), 53)
             self.assertEqual(set(core) | set(bench), set(all_locs))
+            self.assertIn("https://agentsense.net/privacy/", core)
+            self.assertIn("https://agentsense.net/privacy/", all_locs)
             robots = (site_copy / "robots.txt").read_text(encoding="utf-8")
             self.assertIn("Sitemap: https://agentsense.net/sitemap-index.xml", robots)
             self.assertIn("Sitemap: https://agentsense.net/sitemap.xml", robots)
@@ -103,10 +105,11 @@ class TestAgentSenseSiteSeo(unittest.TestCase):
         self.assertEqual(info["host"], "agentsense.net")
         self.assertEqual(info["key"], sync_site_seo.INDEXNOW_KEY)
         self.assertEqual(info["key_location"], f"https://agentsense.net/{sync_site_seo.INDEXNOW_KEY}.txt")
-        self.assertEqual(info["url_count"], 52)
-        self.assertEqual(len(info["urls"]), 52)
+        self.assertEqual(info["url_count"], 53)
+        self.assertEqual(len(info["urls"]), 53)
         self.assertIn("https://agentsense.net/", info["urls"])
         self.assertIn("https://agentsense.net/benchmarks/", info["urls"])
+        self.assertIn("https://agentsense.net/privacy/", info["urls"])
         self.assertEqual(sum(1 for u in info["urls"] if "/benchmarks/mcp/" in u), 50)
 
 

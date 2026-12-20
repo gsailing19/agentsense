@@ -115,7 +115,7 @@ def read_existing_atom_hashes(atom_path: Path) -> dict[str, tuple[str, str]]:
 
 
 def discover_pages(site_dir: Path = DEFAULT_SITE_DIR) -> list[tuple[str, Path]]:
-    """Discover /, /benchmarks/, and all sorted /benchmarks/mcp/<slug>/ pages."""
+    """Discover /, /benchmarks/, /privacy/, and all sorted /benchmarks/mcp/<slug>/ pages."""
     pages: list[tuple[str, Path]] = []
     index_path = site_dir / "index.html"
     if index_path.is_file():
@@ -123,6 +123,9 @@ def discover_pages(site_dir: Path = DEFAULT_SITE_DIR) -> list[tuple[str, Path]]:
     bench_path = site_dir / "benchmarks" / "index.html"
     if bench_path.is_file():
         pages.append(("/benchmarks/", bench_path))
+    privacy_path = site_dir / "privacy" / "index.html"
+    if privacy_path.is_file():
+        pages.append(("/privacy/", privacy_path))
     mcp_root = site_dir / "benchmarks" / "mcp"
     if mcp_root.is_dir():
         for page in sorted(mcp_root.glob("*/index.html")):
@@ -335,8 +338,8 @@ def audit_site(site_dir: Path = DEFAULT_SITE_DIR) -> list[str]:
 
     pages = discover_pages(site_dir)
     detail_pages = [(rel, p) for rel, p in pages if rel.startswith("/benchmarks/mcp/")]
-    if len(pages) != 52 or len(detail_pages) != 50:
-        errors.append(f"Expected 52 canonical pages (2 core + 50 detail), found {len(pages)} total / {len(detail_pages)} detail")
+    if len(pages) != 53 or len(detail_pages) != 50:
+        errors.append(f"Expected 53 canonical pages (3 core + 50 detail), found {len(pages)} total / {len(detail_pages)} detail")
 
     for idx, (rel_url, html_path) in enumerate(pages):
         page_txt = html_path.read_text(encoding="utf-8")
@@ -380,6 +383,9 @@ def audit_site(site_dir: Path = DEFAULT_SITE_DIR) -> list[str]:
                 elif rel_url.startswith("/benchmarks/mcp/"):
                     if not {"TechArticle", "Dataset", "BreadcrumbList"}.issubset(types):
                         errors.append(f"{rel} JSON-LD missing TechArticle/Dataset/BreadcrumbList graph nodes")
+                elif rel_url == "/privacy/":
+                    if not {"WebPage", "BreadcrumbList"}.issubset(types):
+                        errors.append(f"{rel} JSON-LD missing WebPage/BreadcrumbList graph nodes")
             except json.JSONDecodeError as exc:
                 errors.append(f"Invalid JSON-LD in {rel}: {exc}")
 
@@ -421,14 +427,18 @@ def audit_site(site_dir: Path = DEFAULT_SITE_DIR) -> list[str]:
         bench_locs = _sitemap_locs(site_dir / "sitemap-benchmarks.xml")
         all_locs = _sitemap_locs(site_dir / "sitemap.xml")
         index_locs = _sitemap_locs(site_dir / "sitemap-index.xml", "sitemap")
-        expected_core = {f"{BASE_URL}/", f"{BASE_URL}/benchmarks/"}
-        if len(core_locs) != 2 or set(core_locs) != expected_core:
-            errors.append(f"sitemap-core.xml expected 2 core URLs, found {len(core_locs)}")
+        expected_core = {
+            f"{BASE_URL}/",
+            f"{BASE_URL}/benchmarks/",
+            f"{BASE_URL}/privacy/",
+        }
+        if len(core_locs) != 3 or set(core_locs) != expected_core:
+            errors.append(f"sitemap-core.xml expected 3 core URLs, found {len(core_locs)}")
         if len(bench_locs) != 50 or set(bench_locs) != expected_detail_urls:
             errors.append(f"sitemap-benchmarks.xml expected 50 detail URLs, found {len(bench_locs)}")
         expected_all = expected_core | expected_detail_urls
-        if len(all_locs) != 52 or set(all_locs) != expected_all:
-            errors.append(f"sitemap.xml expected 52 canonical URLs, found {len(all_locs)}")
+        if len(all_locs) != 53 or set(all_locs) != expected_all:
+            errors.append(f"sitemap.xml expected 53 canonical URLs, found {len(all_locs)}")
         if set(index_locs) != {f"{BASE_URL}/sitemap-core.xml", f"{BASE_URL}/sitemap-benchmarks.xml"}:
             errors.append(f"sitemap-index.xml references drifted: {index_locs}")
     except ET.ParseError as exc:

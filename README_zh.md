@@ -27,6 +27,7 @@
 - **默认 100% 离线**：纯 Rust 引擎，零 Python 依赖，零遥测，绝不静默上传本地文件。
 - **人话诊断**：每条建议直说原因和省下的 Token，不堆术语。
 - **可逆隔离区**：停用的技能原子移入 `~/.agentsense/quarantine/`，完整保留软链接，支持一键还原。
+- **一键脱敏安全备份与跨 AI Agent 防绑死体检**：将规则、技能与 MCP 配置离线打包至 `~/Downloads/AgentSense-Backup-*.zip` 并附 SHA-256 `manifest.json`；包内自动把检出的明文密钥抹除为 `<REDACTED_BY_AGENTSENSE>` 且绝不改动原文件，`.env` 与钥匙串凭据绝不入包。
 - **全链路中英双语**：在「设置 → 通用」中一键切换 **English / 中文 / 跟随系统**，全视图、12 条规则、BYOK 复检与 macOS 原生菜单同步生效。
 - **可选 BYOK 深度复检**：接入你自己的 xAI Grok、Gemini、DeepSeek、OpenAI、Anthropic 或本地 Ollama；API Key 仅存于 macOS Keychain。
 
@@ -38,7 +39,11 @@
 |---|---|
 | ![体检概览 浅色](images/screenshot-overview-light.png) | ![体检概览 深色](images/screenshot-overview-dark.png) |
 
-| Token 账单 | 设置与 BYOK 隐私边界 |
+| 备份与防绑死（浅色） | 备份与防绑死（深色） |
+|---|---|
+| ![备份与防绑死 浅色](images/screenshot-backup-light.png) | ![备份与防绑死 深色](images/screenshot-backup-dark.png) |
+
+| Token 账单 | BYOK 与隐私边界 |
 |---|---|
 | ![Token 账单](images/screenshot-bills.png) | ![设置与隐私](images/screenshot-preferences.png) |
 
@@ -71,16 +76,17 @@
 | **Token 膨胀** | `TOK-01` – `TOK-02` | 过长的全局常驻指令文件（`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`）与超过 12 KB 的 `SKILL.md` 正文 |
 | **健康状态** | `HLT-01` – `HLT-02` | 失效软链接、缺失 `SKILL.md` 的异常目录 |
 
-概览页、Token 账单、官方升级与隔离区共用同一套聚合口径（SSOT），全屏数字严格一致。
+概览页、Token 账单、官方升级、隔离区与备份防绑死 5 个章节共用同一套聚合口径（SSOT），全屏数字严格一致。
 
 ---
 
-## 隐私与安全边界
+## 隐私与离线保障
 
 1. **默认离线**：本地扫描不发起任何网络请求。
 2. **macOS Keychain 托管密钥**：BYOK API Key 通过进程内 `security-framework` 存入 macOS Keychain（`dev.agentsense.byok`），绝不写入 SQLite、配置文件或日志。
-3. **发前可预览脱敏载荷**：触发可选 BYOK 复检前，可一键查看完整 JSON 载荷——仅发送脱敏后的匿名技能编号与截断摘要，自动剔除本机路径（`/Users/...`）与疑似密钥。
+3. **发前可预览脱敏载荷**：触发可选 BYOK 复检前，可一键查看完整 JSON 载荷——仅发送脱敏后的匿名技能编号与截断摘要，自动剔除本机路径（用户主目录绝对路径）与疑似密钥。
 4. **安全隔离不误删**：停用操作仅做原子移动，并禁止操作用户主目录、系统目录及官方插件目录。
+5. **本地脱敏安全备份**：离线导出至 `~/Downloads/AgentSense-Backup-*.zip` 并附 SHA-256 `manifest.json`；原始文件只读不改，压缩包副本内检出的明文密钥自动抹除为 `<REDACTED_BY_AGENTSENSE>`，`.env`、钥匙串凭据与隔离区内容绝不入包。
 
 本地状态全部保存在 `~/Library/Application Support/dev.agentsense.app/` 与 `~/.agentsense/quarantine/`。
 
@@ -135,7 +141,8 @@ bash scripts/build-app.sh
 agentsense/
 ├── app/
 │   ├── src/                        # React 18 + TypeScript + Vite 桌面端界面
-│   │   ├── components/             # 概览、Token 账单、官方升级、隔离区、设置弹窗
+│   │   ├── components/             # 5 个章节与弹窗：概览、Token 账单、官方升级、隔离区、备份
+│   │   │   └── BackupView.tsx      # 备份与防绑死视图（离线脱敏 ZIP 导出）
 │   │   ├── contexts/               # 浅色 / 深色 / 跟随系统主题
 │   │   └── lib/                    # 自动生成的 IPC 合约、SSOT 指标、模型厂商清单
 │   └── src-tauri/src/              # 纯 Rust Tauri 2 后端（ADR 0008）
@@ -143,6 +150,7 @@ agentsense/
 │       ├── scanner/                # 零依赖 SHA-256、Token 估算、MCP/技能解析器
 │       ├── auditor.rs              # 12 条静态体检规则与平滑健康度曲线
 │       ├── quarantine.rs           # 原子可逆隔离区
+│       ├── backup.rs               # 离线脱敏备份规划器与 ZIP 导出
 │       ├── keychain.rs             # macOS Keychain 进程内安全封装
 │       ├── byok.rs                 # 统一 BYOK 客户端（6 家厂商 + 自定义）
 │       └── db.rs                   # 本地 SQLite 配置与元数据存储
@@ -152,7 +160,9 @@ agentsense/
 │   └── curated-upgrades.json       # 社区可贡献的官方替代规则表
 ├── docs/                           # v2 产品规格（PRD_v2）与视觉规范（DESIGN_v2）
 ├── decisions/                      # 架构决策记录（ADR）
-└── scripts/                        # 合约生成器、质量门禁、macOS 打包与签名脚本
+├── site/                           # agentsense.net 官网、隐私政策页、MCP 基准榜单与 SEO 订阅文件
+├── images/                         # README 与官网 Retina 截图
+└── scripts/                        # 合约生成器、质量门禁、SEO/基准构建脚本、macOS 打包与签名脚本
 ```
 
 ---

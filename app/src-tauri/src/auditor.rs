@@ -654,7 +654,7 @@ pub fn audit_checkup_with_locale(
                     )
                 },
                 eli5: if zh {
-                    "该项由宿主官方插件维护，文档中附带在线安装脚本示例；请勿直接移入隔离区，如需关闭请在对应助手的插件管理中停用。".to_string()
+                    "该项由宿主官方插件维护，文档中附带在线安装脚本示例；请勿直接移入隔离区，如需关闭请在对应 AI Agent 的插件管理中停用。".to_string()
                 } else {
                     "Maintained by an official host plugin and protected from quarantine. Manage or disable it in the host app's plugin manager.".to_string()
                 },
@@ -1128,7 +1128,7 @@ pub fn audit_checkup_with_locale(
             target_paths: target_paths.clone(),
             tech_detail: if zh {
                 format!(
-                    "规则: UPG-02（同助手已安装官方插件 {}）\n待停用副本:\n{}\n停用后移至 ~/.agentsense/quarantine/，随时可还原",
+                    "规则: UPG-02（同 AI Agent 已安装官方插件 {}）\n待停用副本:\n{}\n停用后移至 ~/.agentsense/quarantine/，随时可还原",
                     official_name,
                     detail_paths.join("\n")
                 )
@@ -1262,7 +1262,7 @@ pub fn audit_checkup_with_locale(
             target_paths: target_paths.clone(),
             tech_detail: if zh {
                 format!(
-                    "规则: UPG-02（同助手已有插件版）\n插件路径: {}\n副本路径: {}",
+                    "规则: UPG-02（同 AI Agent 已有插件版）\n插件路径: {}\n副本路径: {}",
                     officials[0].skill.path.display(),
                     target_paths.join(", ")
                 )
@@ -1644,7 +1644,7 @@ pub fn audit_checkup_with_locale(
                 source: "static_rule".to_string(),
                 title: if zh {
                     format!(
-                        "{} 在多个助手中重复存放了 {} 份",
+                        "{} 在多个 AI Agent 中重复存放了 {} 份",
                         keeper.skill.name,
                         distinct_physical.len()
                     )
@@ -1932,7 +1932,7 @@ pub fn audit_checkup_with_locale(
             },
             eli5: if zh {
                 format!(
-                    "文件夹名为 {}，但文件内声明为 {}，不同助手识别规则不同，可能导致命令无法触发。",
+                    "文件夹名为 {}，但文件内声明为 {}，不同 AI Agent 识别规则不同，可能导致命令无法触发。",
                     item.skill.dir_name, item.skill.name
                 )
             } else {

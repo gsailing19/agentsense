@@ -1,8 +1,8 @@
 {
   "pages": {
     "https://agentsense.net/": {
-      "sha256": "32d9100fbdf33935",
-      "updated": "2026-12-17T00:00:00Z"
+      "sha256": "200a153c1364e46d",
+      "updated": "2026-12-20T00:00:00Z"
     },
     "https://agentsense.net/benchmarks/": {
       "sha256": "924c556b811ed376",
@@ -207,6 +207,10 @@
     "https://agentsense.net/benchmarks/mcp/xs1128-perplexity-browser-mcp/": {
       "sha256": "b6e19e9cda52dd3a",
       "updated": "2026-12-17T00:00:00Z"
+    },
+    "https://agentsense.net/privacy/": {
+      "sha256": "8a39df7f26e924c8",
+      "updated": "2026-12-20T00:00:00Z"
     }
   }
 }

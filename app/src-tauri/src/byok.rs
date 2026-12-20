@@ -132,7 +132,7 @@ pub fn build_http_client(
 ) -> Result<reqwest::Client, String> {
     let mut builder = reqwest::Client::builder()
         .timeout(Duration::from_secs(timeout_secs))
-        .user_agent("AgentSense/0.2.0");
+        .user_agent(concat!("AgentSense/", env!("CARGO_PKG_VERSION")));
 
     if is_local_endpoint(endpoint) {
         builder = builder.no_proxy();
@@ -1001,7 +1001,7 @@ pub async fn test_connection_with_locale(
     }
 }
 
-const DIAGNOSIS_SYSTEM_PROMPT_ZH: &str = r#"你是 AgentSense 的配置分析助手。
+const DIAGNOSIS_SYSTEM_PROMPT_ZH: &str = r#"你是 AgentSense 的本地多 AI Agent 配置诊断顾问。
 阅读脱敏后的多 Agent 技能摘要，找出本地静态规则未覆盖的两类问题：
 1. semantic_overlap（跨名称语义重叠）：不同名但功能高度重叠的技能，指出建议保留（keep_ref）和可停用项（trim_refs，优先仅选 tier == "user"）。
 2. official_upgrade（官方替代建议）：若 tier == "user" 的第三方技能已有更省心的官方插件或原生能力替代，简要说明理由；不要重复 existing_static_findings 已有内容。

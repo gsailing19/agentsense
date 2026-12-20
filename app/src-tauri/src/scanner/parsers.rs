@@ -337,6 +337,36 @@ pub fn scan_text_for_secrets(text: &str, location: &str) -> Vec<SecretMatch> {
     matches
 }
 
+pub const REDACTED_SECRET_PLACEHOLDER: &str = "<REDACTED_BY_AGENTSENSE>";
+
+/// Replace every detected secret value with `<REDACTED_BY_AGENTSENSE>` using the
+/// exact same patterns / placeholder rules as `scan_text_for_secrets`.
+pub fn redact_secrets_in_text(text: &str) -> (String, usize) {
+    let mut current = text.to_string();
+    let mut count = 0usize;
+
+    for pattern in SECRET_PATTERNS.iter() {
+        let mut replaced = false;
+        let next = pattern
+            .replace_all(&current, |caps: &regex::Captures| {
+                let raw = &caps[0];
+                if is_placeholder_secret(raw) {
+                    raw.to_string()
+                } else {
+                    replaced = true;
+                    count += 1;
+                    REDACTED_SECRET_PLACEHOLDER.to_string()
+                }
+            })
+            .into_owned();
+        if replaced {
+            current = next;
+        }
+    }
+
+    (current, count)
+}
+
 fn mask_secrets_in_snippet(snippet: &str) -> String {
     let mut masked = snippet.to_string();
     for pattern in SECRET_PATTERNS.iter() {
@@ -1612,5 +1642,21 @@ SOME_SERVICE_TOKEN = "{k}"
         let debug = format!("{:?}", scanned);
         assert!(!debug.contains("TestFakeKey1234567890"));
         assert!(debug.contains("sk-p***"));
+    }
+
+    #[test]
+    fn redact_secrets_in_text_matches_scanner_and_counts_hits() {
+        let syn = format!("{}{}", ["s", "k-"].concat(), "M".repeat(32));
+        let text = format!("KEY_A={syn}\nKEY_B={syn}\nplaceholder=<YOUR_KEY>");
+        let (redacted, hits) = redact_secrets_in_text(&text);
+
+        assert_eq!(hits, 2);
+        assert!(!redacted.contains(&syn));
+        assert_eq!(
+            redacted.matches(REDACTED_SECRET_PLACEHOLDER).count(),
+            2
+        );
+        assert!(redacted.contains("placeholder=<YOUR_KEY>"));
+        assert!(scan_text_for_secrets(&redacted, "test").is_empty());
     }
 }

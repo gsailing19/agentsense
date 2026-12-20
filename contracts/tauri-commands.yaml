@@ -365,6 +365,82 @@ types:
       - name: total
         type: number
 
+  BackupAssetItem:
+    fields:
+      - name: id
+        type: string
+      - name: kind
+        type: string
+        values: [instruction, skill, mcp_config]
+      - name: agent_id
+        type: string
+      - name: display_name
+        type: string
+      - name: source_path
+        type: string
+      - name: archive_path
+        type: string
+      - name: bytes
+        type: number
+      - name: estimated_tokens
+        type: number
+      - name: redacted
+        type: boolean
+
+  BackupExcludedItem:
+    fields:
+      - name: source_path
+        type: string
+      - name: agent_id
+        type: string
+      - name: reason
+        type: string
+        values: [secret_risk, broken_symlink, unreadable, outside_allowlist]
+
+  BackupPreview:
+    fields:
+      - name: generated_at
+        type: string
+      - name: archive_name
+        type: string
+      - name: target_dir
+        type: string
+      - name: suggested_path
+        type: string
+      - name: agent_count
+        type: number
+      - name: asset_count
+        type: number
+      - name: file_count
+        type: number
+      - name: total_bytes
+        type: number
+      - name: redacted_secret_count
+        type: number
+      - name: assets
+        type: BackupAssetItem[]
+      - name: excluded
+        type: BackupExcludedItem[]
+
+  BackupExportResult:
+    fields:
+      - name: archive_name
+        type: string
+      - name: archive_path
+        type: string
+      - name: asset_count
+        type: number
+      - name: file_count
+        type: number
+      - name: bytes
+        type: number
+      - name: sha256
+        type: string
+      - name: redacted_secret_count
+        type: number
+      - name: exported_at
+        type: string
+
 commands:
   run_checkup:
     params:
@@ -477,6 +553,14 @@ commands:
   get_proxy_state:
     params: []
     returns: ProxyState
+
+  preview_local_backup:
+    params: []
+    returns: BackupPreview
+
+  export_local_backup:
+    params: []
+    returns: BackupExportResult
 
 events:
   "checkup:progress":

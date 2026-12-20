@@ -27,6 +27,7 @@ Most AI agent tools help you install *more* skills, rules, and MCP servers. Over
 - **100% offline by default** — zero Python runtime, zero telemetry, zero silent uploads.
 - **Plain-language findings** — every diagnostic explains *why* it matters without jargon.
 - **Reversible quarantine** — disabled skills move to `~/.agentsense/quarantine/` with symlink preservation and instant undo.
+- **One-Click Redacted Backup & Cross-Agent Portability** — pack your rules, skills, and MCP configs offline into `~/Downloads/AgentSense-Backup-*.zip` with a SHA-256 `manifest.json`; detected inline secrets are scrubbed to `<REDACTED_BY_AGENTSENSE>` inside archive copies without ever touching originals, while `.env` and Keychain credentials stay excluded.
 - **Bilingual UI & diagnostics** — switch seamlessly between **English**, **中文**, and **System** across all views, 12 audit rules, BYOK reviews, Markdown exports, and macOS menus.
 - **Optional BYOK deep review** — connect xAI Grok, Gemini, DeepSeek, OpenAI, Anthropic, or local Ollama with keys stored strictly in macOS Keychain.
 
@@ -38,9 +39,13 @@ Most AI agent tools help you install *more* skills, rules, and MCP servers. Over
 |---|---|
 | ![Overview Light](images/screenshot-overview-light-en.png) | ![Overview Dark](images/screenshot-overview-dark-en.png) |
 
-| Token Bills | Settings &amp; BYOK Privacy |
+| Backup &amp; Portability (Light) | Backup &amp; Portability (Dark) |
 |---|---|
-| ![Token Bills](images/screenshot-bills-en.png) | ![Settings](images/screenshot-preferences-en.png) |
+| ![Backup &amp; Portability Light](images/screenshot-backup-light-en.png) | ![Backup &amp; Portability Dark](images/screenshot-backup-dark-en.png) |
+
+| Token Bills | BYOK &amp; Privacy |
+|---|---|
+| ![Token Bills](images/screenshot-bills-en.png) | ![BYOK &amp; Privacy](images/screenshot-preferences-en.png) |
 
 ---
 
@@ -71,16 +76,17 @@ AgentSense discovers and audits 10 declarative agent layouts out of the box:
 | **Token Bloat** | `TOK-01` – `TOK-02` | Heavy always-on instruction files (`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`) and oversized `SKILL.md` bodies (> 12 KB) |
 | **Health** | `HLT-01` – `HLT-02` | Broken skill symlinks and malformed skill directories missing `SKILL.md` |
 
-All counts, token totals, trimmable savings, and health scores derive from a single source of truth so numbers stay consistent across Overview, Token Bills, Upgrades, and Quarantine.
+All counts, token totals, trimmable savings, health scores, and backup/portability figures derive from a single source of truth (SSOT) so numbers stay consistent across all 5 chapters: Overview, Token Bills, Official Upgrades, Quarantine, and Backup & Portability.
 
 ---
 
-## Privacy &amp; Security Model
+## Privacy &amp; Offline Guarantees
 
 1. **Offline-first scan**: Local scanning never touches the network.
 2. **macOS Keychain storage**: Optional BYOK API keys are stored exclusively in macOS Keychain (`dev.agentsense.byok`) via native `security-framework` — never written to SQLite, JSON, or logs.
-3. **Preview before send**: Before any optional BYOK review runs, you can inspect the exact redacted JSON payload. Only opaque skill references and capped metadata are sent — file paths, usernames (`/Users/...`), and secrets are stripped automatically.
+3. **Preview before send**: Before any optional BYOK review runs, you can inspect the exact redacted JSON payload. Only opaque skill references and capped metadata are sent — file paths, usernames, home-directory paths, and secrets are stripped automatically.
 4. **Safe quarantine**: Quarantining never deletes files directly and refuses to touch system roots, home directories, or official host plugins.
+5. **Local redacted backup**: Exports are written offline to `~/Downloads/AgentSense-Backup-*.zip` with a SHA-256 `manifest.json`; originals stay untouched, detected secrets are scrubbed to `<REDACTED_BY_AGENTSENSE>` in archive copies, and `.env` files, Keychain credentials, and Quarantine contents are never included.
 
 All local app state lives in `~/Library/Application Support/dev.agentsense.app/` and `~/.agentsense/quarantine/`.
 
@@ -136,7 +142,8 @@ bash scripts/build-app.sh
 agentsense/
 ├── app/
 │   ├── src/                        # React 18 + TypeScript + Vite desktop UI
-│   │   ├── components/             # Overview, Token Bills, Upgrades, Quarantine, Preferences
+│   │   ├── components/             # 5 chapters + dialogs: Overview, Token Bills, Upgrades, Quarantine, Backup
+│   │   │   └── BackupView.tsx      # Backup & Portability view (offline redacted ZIP export)
 │   │   ├── contexts/               # Light / Dark / System theme & EN/ZH locale contexts
 │   │   └── lib/                    # Generated IPC contract, SSOT metrics, providers
 │   └── src-tauri/src/              # Pure-Rust Tauri 2 backend (ADR 0008)
@@ -144,6 +151,7 @@ agentsense/
 │       ├── scanner/                # Zero-dep SHA-256, token estimator, MCP/skill parsers
 │       ├── auditor.rs              # 12 static audit rules & saturating health score
 │       ├── quarantine.rs           # Atomic reversible quarantine vault
+│       ├── backup.rs               # Offline redacted backup planner & ZIP exporter
 │       ├── keychain.rs             # In-process macOS Keychain wrapper
 │       ├── byok.rs                 # Unified BYOK client (6 providers + custom)
 │       └── db.rs                   # Local SQLite metadata & config store
@@ -153,7 +161,9 @@ agentsense/
 │   └── curated-upgrades.json       # Community-maintained official upgrade registry
 ├── docs/                           # PRD v2 & visual design system
 ├── decisions/                      # Architecture Decision Records (ADRs)
-└── scripts/                        # Contract generator, quality checks, macOS packaging
+├── site/                           # agentsense.net landing page, /privacy/, MCP benchmarks & SEO feeds
+├── images/                         # README & website Retina screenshots
+└── scripts/                        # Contract generator, quality checks, SEO/benchmark builders, packaging
 ```
 
 ---

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AboutDialog } from "./components/AboutDialog";
+import { BackupView } from "./components/BackupView";
 import { BillsView } from "./components/BillsView";
 import { ExportReportDialog } from "./components/ExportReportDialog";
 import { PreferencesDialog, type PrefTab } from "./components/PreferencesDialog";
@@ -30,9 +31,9 @@ import {
   set_app_config,
   test_byok_connection,
 } from "./lib/contract.generated";
-import type { ByokConfig, ByokDiagnosisResult, ByokPayloadPreview, ByokTestResult, CheckupProgressEvent, CheckupReport, CuratedRulesInfo, PrescriptionAction, PrescriptionItem, QuarantineRecord, SaveByokConfigRequest, SkillBillItem } from "./lib/contract.generated";
-import { buildDevPreviewFixture, copyTextToClipboard, isDevPreviewDemoMode, isTauriRuntime, subscribeTauriEvent } from "./lib/ipc";
-import { computeCheckupMetrics, formatTokens } from "./lib/metrics";
+import type { BackupExportResult, BackupPreview, ByokConfig, ByokDiagnosisResult, ByokPayloadPreview, ByokTestResult, CheckupProgressEvent, CheckupReport, CuratedRulesInfo, PrescriptionAction, PrescriptionItem, QuarantineRecord, SaveByokConfigRequest, SkillBillItem } from "./lib/contract.generated";
+import { buildDevExportedBackup, buildDevPreviewFixture, copyTextToClipboard, exportLocalBackup, isDevPreviewDemoMode, isTauriRuntime, previewLocalBackup, subscribeTauriEvent } from "./lib/ipc";
+import { computeCheckupMetrics, formatTokens, shortenHomePath } from "./lib/metrics";
 
 const DEFAULT_BYOK: ByokConfig = {
   enabled: false,
@@ -44,10 +45,18 @@ const DEFAULT_BYOK: ByokConfig = {
 
 function readInitialNav(): NavChapter {
   try {
-    const q = new URLSearchParams(window.location.search).get("nav");
-    if (q === "report" || q === "bills" || q === "upgrades" || q === "quarantine") {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("view") ?? params.get("nav");
+    if (
+      q === "report" ||
+      q === "bills" ||
+      q === "upgrades" ||
+      q === "quarantine" ||
+      q === "backup"
+    ) {
       return q;
     }
+    if (q === "overview") return "report";
   } catch {
     // Ignore URL parsing errors
   }
@@ -79,6 +88,10 @@ function AgentSenseApp() {
   const [byokDiagnosis, setByokDiagnosis] = useState<ByokDiagnosisResult | null>(null);
   const [rulesInfo, setRulesInfo] = useState<CuratedRulesInfo | null>(null);
   const [scanRoot, setScanRoot] = useState<string>("~");
+  const [backupPreview, setBackupPreview] = useState<BackupPreview | null>(null);
+  const [exportedBackup, setExportedBackup] = useState<BackupExportResult | null>(null);
+  const [exportingBackup, setExportingBackup] = useState(false);
+  const [backupError, setBackupError] = useState<string | null>(null);
 
   const [scanning, setScanning] = useState(false);
   const [progress, setProgress] = useState<CheckupProgressEvent | null>(null);
@@ -119,6 +132,17 @@ function AgentSenseApp() {
     [scheduleToastDismiss],
   );
 
+  const refreshBackupPreview = useCallback(async () => {
+    try {
+      const preview = await previewLocalBackup();
+      setBackupPreview(preview);
+      return preview;
+    } catch {
+      setBackupPreview(null);
+      return null;
+    }
+  }, []);
+
   const handleRunCheckup = useCallback(
     async (opts?: { silentToast?: boolean; targetLocale?: "en" | "zh"; targetRoot?: string }) => {
       const activeLocale = opts?.targetLocale ?? locale;
@@ -127,6 +151,7 @@ function AgentSenseApp() {
 
       setScanning(true);
       setError(null);
+      setBackupError(null);
       setProgress({
         phase: "detecting",
         detail: activeZh
@@ -141,7 +166,9 @@ function AgentSenseApp() {
           if (isDevPreviewDemoMode()) {
             const demo = buildDevPreviewFixture(activeLocale);
             setReport(demo.report);
+            setExportedBackup(null);
           }
+          void refreshBackupPreview();
           setScanning(false);
           setProgress(null);
           if (!opts?.silentToast) {
@@ -156,6 +183,8 @@ function AgentSenseApp() {
         setReport(next);
         const qList = await list_quarantine().catch(() => []);
         setQuarantine(qList);
+        setExportedBackup(null);
+        await refreshBackupPreview();
         if (!opts?.silentToast) {
           showToast(
             activeZh
@@ -171,7 +200,7 @@ function AgentSenseApp() {
         setProgress(null);
       }
     },
-    [locale, scanRoot, showToast],
+    [locale, refreshBackupPreview, scanRoot, showToast],
   );
 
   // Initial load once locale preference has resolved from SQLite / URL / localStorage
@@ -189,7 +218,12 @@ function AgentSenseApp() {
         setQuarantine(demo.quarantine);
         setByokConfig(demo.byokConfig);
         setRulesInfo(demo.rulesInfo);
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("exported") === "1") {
+          setExportedBackup(buildDevExportedBackup());
+        }
       }
+      void refreshBackupPreview();
       const params = new URLSearchParams(window.location.search);
       const qDlg = params.get("dialog");
       if (qDlg === "prefs") {
@@ -215,6 +249,7 @@ function AgentSenseApp() {
       setQuarantine(qList);
       setByokConfig(cfg);
       setRulesInfo(rInfo);
+      void refreshBackupPreview();
       if (savedRoot && savedRoot.trim() !== "") {
         setScanRoot(savedRoot);
       }
@@ -230,6 +265,8 @@ function AgentSenseApp() {
           const fresh = await run_checkup(savedRoot?.trim() || undefined, locale);
           if (active) {
             setReport(fresh);
+            setExportedBackup(null);
+            void refreshBackupPreview();
             if (!cached) {
               showToast(
                 locale === "zh"
@@ -251,7 +288,7 @@ function AgentSenseApp() {
     return () => {
       active = false;
     };
-  }, [locale, localeReady, showToast]);
+  }, [locale, localeReady, refreshBackupPreview, showToast]);
 
   // Re-localize live report or preview fixture immediately when user switches language
   useEffect(() => {
@@ -284,6 +321,7 @@ function AgentSenseApp() {
         }),
         subscribeTauriEvent("checkup:complete", (rep) => {
           setReport(rep);
+          void refreshBackupPreview();
         }),
         subscribeTauriEvent("menu:run-checkup", () => {
           void handleRunCheckup();
@@ -300,9 +338,11 @@ function AgentSenseApp() {
             target === "report" ||
             target === "bills" ||
             target === "upgrades" ||
-            target === "quarantine"
+            target === "quarantine" ||
+            target === "backup"
           ) {
             setNav(target);
+            setBackupError(null);
             window.scrollTo(0, 0);
           }
         }),
@@ -320,34 +360,52 @@ function AgentSenseApp() {
     };
   }, [handleRunCheckup]);
 
-  // Keyboard shortcuts (Cmd+, / Cmd+R / Cmd+1..4)
+  // Keyboard shortcuts (Cmd+, / Cmd+R / Cmd+1..5)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey)) return;
+      const dialogOpen =
+        prefsOpen ||
+        exportOpen ||
+        aboutOpen ||
+        Boolean(document.querySelector("dialog[open]"));
       if (e.key === ",") {
+        if (dialogOpen) return;
         e.preventDefault();
         setPrefsTab("byok");
         setPrefsOpen(true);
-      } else if (e.key.toLowerCase() === "r" && !e.shiftKey) {
+        return;
+      }
+      if (dialogOpen) return;
+      if (e.key.toLowerCase() === "r" && !e.shiftKey) {
         e.preventDefault();
         if (!scanning) void handleRunCheckup();
       } else if (e.key === "1") {
         e.preventDefault();
         setNav("report");
+        setBackupError(null);
       } else if (e.key === "2") {
         e.preventDefault();
         setNav("bills");
+        setBackupError(null);
       } else if (e.key === "3") {
         e.preventDefault();
         setNav("upgrades");
+        setBackupError(null);
       } else if (e.key === "4") {
         e.preventDefault();
         setNav("quarantine");
+        setBackupError(null);
+      } else if (e.key === "5") {
+        e.preventDefault();
+        setNav("backup");
+        setBackupError(null);
+        window.scrollTo(0, 0);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleRunCheckup, scanning]);
+  }, [aboutOpen, exportOpen, handleRunCheckup, prefsOpen, scanning]);
 
   const metrics = useMemo(
     () =>
@@ -356,8 +414,51 @@ function AgentSenseApp() {
         quarantine,
         byokDiagnosis,
         byokConfig.enabled,
+        backupPreview,
       ),
-    [report, quarantine, byokDiagnosis, byokConfig.enabled],
+    [report, quarantine, byokDiagnosis, byokConfig.enabled, backupPreview],
+  );
+
+  const handleExportBackup = useCallback(async () => {
+    if (exportingBackup || scanning) return;
+    setExportingBackup(true);
+    setBackupError(null);
+    try {
+      const result = await exportLocalBackup();
+      setExportedBackup(result);
+      showToast(
+        isZh
+          ? `安全备份包已导出：${result.archive_name}`
+          : `Safe backup exported: ${result.archive_name}`,
+      );
+      void refreshBackupPreview();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setBackupError(msg);
+      showToast(isZh ? `导出失败：${msg}` : `Export failed: ${msg}`);
+    } finally {
+      setExportingBackup(false);
+    }
+  }, [exportingBackup, isZh, refreshBackupPreview, scanning, showToast]);
+
+  const handleRevealBackupPath = useCallback(
+    async (path: string) => {
+      if (!isTauriRuntime()) {
+        showToast(
+          isZh
+            ? `预览模式：将在 Finder 中定位 ${shortenHomePath(path)}`
+            : `Preview: would reveal ${shortenHomePath(path)} in Finder`,
+        );
+        return;
+      }
+      try {
+        await reveal_in_finder(path);
+        showToast(isZh ? "已在 Finder 中显示" : "Revealed in Finder");
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [isZh, showToast],
   );
 
   const handlePrescriptionAction = useCallback(
@@ -416,6 +517,8 @@ function AgentSenseApp() {
               quarantined_at: new Date().toISOString(),
             };
             setQuarantine((prev) => [fakeRec, ...prev]);
+            void refreshBackupPreview();
+            setExportedBackup(null);
             showToast(
               isZh
                 ? `已移入隔离区${rx.token_save > 0 ? `，每轮省 ${formatTokens(rx.token_save)} Token` : ""}`
@@ -434,6 +537,8 @@ function AgentSenseApp() {
             saved_tokens: rx.token_save,
           });
           setQuarantine((prev) => [record, ...prev]);
+          void refreshBackupPreview();
+          setExportedBackup(null);
           showToast(
             isZh
               ? `已移入隔离区${record.saved_tokens > 0 ? `，每轮省 ${formatTokens(record.saved_tokens)} Token` : ""}`
@@ -451,7 +556,7 @@ function AgentSenseApp() {
         }
       }
     },
-    [isZh, showToast],
+    [isZh, refreshBackupPreview, showToast],
   );
 
   const handleQuarantineSingleSkill = useCallback(
@@ -474,6 +579,8 @@ function AgentSenseApp() {
             quarantined_at: new Date().toISOString(),
           };
           setQuarantine((prev) => [fakeRec, ...prev]);
+          void refreshBackupPreview();
+          setExportedBackup(null);
           showToast(
             isZh
               ? `已移入隔离区，每轮省 ${formatTokens(skill.meta_tokens)} Token`
@@ -492,6 +599,8 @@ function AgentSenseApp() {
           saved_tokens: skill.meta_tokens,
         });
         setQuarantine((prev) => [record, ...prev]);
+        void refreshBackupPreview();
+        setExportedBackup(null);
         showToast(
           isZh
             ? `已移入隔离区，每轮省 ${formatTokens(record.saved_tokens)} Token`
@@ -508,7 +617,7 @@ function AgentSenseApp() {
         setBusySkillId(null);
       }
     },
-    [isZh, showToast],
+    [isZh, refreshBackupPreview, showToast],
   );
 
   const handleRestoreQuarantine = useCallback(
@@ -518,6 +627,8 @@ function AgentSenseApp() {
         if (!isTauriRuntime()) {
           const item = quarantine.find((q) => q.id === id);
           setQuarantine((prev) => prev.filter((q) => q.id !== id));
+          void refreshBackupPreview();
+          setExportedBackup(null);
           showToast(
             isZh
               ? `已还原「${item?.display_name ?? "技能"}」`
@@ -528,6 +639,8 @@ function AgentSenseApp() {
 
         const restored = await restore_quarantine_item(id);
         setQuarantine((prev) => prev.filter((q) => q.id !== id));
+        void refreshBackupPreview();
+        setExportedBackup(null);
         showToast(
           isZh
             ? `已还原「${restored.display_name}」`
@@ -543,7 +656,7 @@ function AgentSenseApp() {
         setBusyQuarantineId(null);
       }
     },
-    [isZh, quarantine, showToast],
+    [isZh, quarantine, refreshBackupPreview, showToast],
   );
 
   const handlePurgeQuarantine = useCallback(
@@ -555,6 +668,8 @@ function AgentSenseApp() {
           await purge_quarantine_item(id);
         }
         setQuarantine((prev) => prev.filter((q) => q.id !== id));
+        void refreshBackupPreview();
+        setExportedBackup(null);
         showToast(
           isZh
             ? `已彻底移除「${item?.display_name ?? "隔离项"}」`
@@ -570,7 +685,7 @@ function AgentSenseApp() {
         setBusyQuarantineId(null);
       }
     },
-    [isZh, quarantine, showToast],
+    [isZh, quarantine, refreshBackupPreview, showToast],
   );
 
   const handleRunByokDiagnosis = useCallback(async () => {
@@ -749,11 +864,13 @@ function AgentSenseApp() {
         nav={nav}
         onSelectNav={(next) => {
           setNav(next);
+          setBackupError(null);
           window.scrollTo(0, 0);
         }}
         onJumpAgentBill={(agentId) => {
           setFocusedAgentId(agentId);
           setNav("bills");
+          setBackupError(null);
           window.scrollTo(0, 0);
         }}
         metrics={metrics}
@@ -795,6 +912,12 @@ function AgentSenseApp() {
               }}
               onGotoBills={() => {
                 setNav("bills");
+                setBackupError(null);
+                window.scrollTo(0, 0);
+              }}
+              onGotoBackup={() => {
+                setNav("backup");
+                setBackupError(null);
                 window.scrollTo(0, 0);
               }}
               onAction={handlePrescriptionAction}
@@ -809,6 +932,7 @@ function AgentSenseApp() {
               onJumpReport={() => {
                 setNav("report");
                 setFilter("all");
+                setBackupError(null);
                 window.scrollTo(0, 0);
               }}
               onQuarantineSingleSkill={handleQuarantineSingleSkill}
@@ -852,6 +976,24 @@ function AgentSenseApp() {
               busyId={busyQuarantineId}
               onRestore={handleRestoreQuarantine}
               onPurge={handlePurgeQuarantine}
+            />
+          )}
+
+          {nav === "backup" && (
+            <BackupView
+              hasReport={report !== null}
+              scanning={scanning}
+              scanProgress={progress}
+              scanError={error}
+              metrics={metrics}
+              backupPreview={backupPreview}
+              exported={exportedBackup}
+              exporting={exportingBackup}
+              backupError={backupError}
+              onRunCheckup={() => void handleRunCheckup()}
+              onExport={() => void handleExportBackup()}
+              onReveal={(path) => void handleRevealBackupPath(path)}
+              onCopied={(msg) => showToast(msg)}
             />
           )}
         </main>

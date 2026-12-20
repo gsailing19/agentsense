@@ -1,6 +1,6 @@
 # AgentSense
 
-> Local checkup & subtraction advisor for AI coding agents. Offline pure-Rust macOS app (v0.2.2, MIT open source) that finds token bloat, duplicate skills, outdated copies, and stray secrets.
+> Local checkup & subtraction advisor for AI coding agents. Offline pure-Rust macOS app (v0.3.0, MIT open source) that finds token bloat, duplicate skills, outdated copies, and stray secrets, checks cross-Agent portability, and exports one-click offline secret-redacted backup ZIPs.
 
 ## MCP Context-Tax Observatory
 
@@ -44,5 +44,6 @@
 ## AgentSense app
 
 - Website: https://agentsense.net/
+- Privacy Policy: https://agentsense.net/privacy/
 - Download for macOS: https://github.com/gsailing19/agentsense/releases/latest
 - Source: https://github.com/gsailing19/agentsense (MIT License)

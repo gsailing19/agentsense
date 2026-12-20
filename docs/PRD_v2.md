@@ -1,8 +1,8 @@
 # AgentSense v2 产品需求文档（PRD）
 
-> **状态**：Phase 1 已拍板定案（2026-12-06）  
-> **定位**：面向开发者与非程序员个人玩家的本地多 Agent「体检医生 & 做减法顾问」（Local AI Agent Doctor & Advisor）  
-> **开源目标**：MIT 协议 · `github.com/gsailing19/agentsense` · `agentsense.net`  
+> **状态**：Phase 1 已拍板定案（2026-12-06）
+> **定位**：面向开发者与非程序员个人玩家的本地多 Agent「体检医生 & 做减法顾问」（Local AI Agent Doctor & Advisor）
+> **开源目标**：MIT 协议 · `github.com/gsailing19/agentsense` · `agentsense.net`
 > **阶段门禁**：本文档锁定功能范围与架构决策；UI 视觉与交互原型在 Phase 2 逐屏验收后再进入 Phase 3 工程落地。
 
 ---
@@ -160,7 +160,7 @@
 | `app/src-tauri/src/db.rs`, `proxy.rs`, `state.rs` | **复用扩展** | 复用 SQLite 本地状态、代理探测与取消令牌；新增 Keychain 安全存储封装与 `quarantine.rs`（安全隔离区）、`byok.rs`（统一模型客户端）、`auditor.rs`（规则引擎） |
 | `app/src-tauri/src/python.rs`, `basket.rs` | **彻底删除** | Phase 3 移除，同步从 `contracts/tauri-commands.yaml` 清理对应废弃命令 |
 | `scripts/*.py`（推荐/爬虫/sidecar） | **彻底清理** | 保留 `scripts/check.sh`、`check_contract.sh`、`generate-from-contract.ts`、`sign-and-notarize.sh`、`build-app.sh` |
-| `logo/` | **直接复用** | 沿用 Bold Eye A 品牌图标资产 |
+| `logo/` | **已升级** | 历史 v1 草稿曾称 Bold Eye A；当前品牌图标已定稿为 **方案 C · 陶土液态玻璃 / Terracotta Liquid Glass**，资产同步至 `app/src-tauri/icons/`、`logo/` 与 `site/assets/` |
 
 ### 6.2 工程与安全铁律（延续 `AGENTS.md`）
 - **Contract-First**：所有新 Tauri Commands（`run_checkup`、`load_checkup`、`quarantine_item`、`restore_item`、`list_quarantine`、`run_byok_diagnosis`、`save_byok_key`、`test_byok_connection`、`refresh_curated_rules` 等）统一先定义在 `contracts/tauri-commands.yaml`，经生成器同步 Rust 与 TypeScript 类型。
@@ -176,3 +176,85 @@
   1. 清理 Python sidecar 与 Basket 遗留债务，敲定新版 `contracts/tauri-commands.yaml`。
   2. 以小范围低歧义模块（如声明式 Agent 采集器 / 静态规则单测）开展 `.agents/skills/dsh-flash-worker/SKILL.md` 混合协作试点（主脑设计+审查 `git diff`，本机 DSH + DeepSeek v4.1 Flash 执行编码与单测）。
   3. 完成端到端 Tauri 联调、真实多 Agent 实机体检验收、开源仓库洁净度检查与 `agentsense.net` / Grok for Builders 发布素材准备。
+
+---
+
+## 八、v0.3 规划：本地资产安全备份包 & 跨工具防绑死体检
+
+> **状态**：Phase 1 功能与契约规格待拍板（2026-12-20）
+> **前置约束**：延续 v2「100% 本地离线优先、零遥测、Contract-First、SSOT 单一统计口径与 ELI5 大白话」全部铁律；本章节未获拍板前不修改 `app/` 与 `contracts/` 代码。
+
+### 8.1 业务目标与范围边界
+
+多款 AI Agent 混用时，用户长期积累的规则文件、Skills 与 MCP 配置高度分散在各工具私有目录中，带来三大现实风险：
+1. **换工具或换电脑被绑死**：大量技能只落在某个 AI Agent 的私有目录下，或 MCP 参数写死了本机绝对路径与未锁版本的动态拉取命令，迁移即失灵。
+2. **明文密码随配置裸奔**：手工拷贝配置文件留档或同步时，极易把写死在 `mcp.json` / `config.toml` 里的明文 API Key 一并泄露。
+3. **缺少防断供离线快照**：用户需要一键把本机真实有效的规则、技能与 MCP 配置安全打包成可校验的离线 ZIP，随时兜底防丢失。
+
+**明确范围边界（做什么 / 绝不做什么）**：
+- **覆盖范围（仅白名单本地配置资产）**：只针对 AgentSense 声明式注册表已扫描到的 10 款编码 Agent（Antigravity、Claude Code、Codex CLI/App、Grok Build、Cursor、Windsurf、OpenCode、Gemini CLI、DeepSeek Harness 与跨宿主共享 `~/.agents/skills/`）的本地规则/指令文件、Skills 目录与 MCP 配置文件进行体检与离线打包。
+- **绝对禁区（明确不做）**：
+  - **绝不碰**任何云端网页端聊天记录爬虫、第三方账号数据抓取、登录态窃取或违规绕过机制；
+  - **绝不打包** `~/.agentsense/` 内部状态（SQLite 数据库、隔离区 manifest）、macOS Keychain 里的 BYOK 密钥、项目 `.env` 文件或任何系统隐藏凭据；
+  - **绝不静默上传**任何备份包或配置摘要至云端，全程 100% 本机离线完成。
+
+### 8.2 跨工具防绑死体检（Portability & Anti-Lock-In）
+
+防绑死体检完全复用现有 `CheckupReport` 扫描产出，**不新增扫描类 IPC**，由前端唯一 SSOT 聚合函数 `computeCheckupMetrics`（位于 `app/src/lib/metrics.ts`）统一计算 `metrics.portability`，确保只统计隔离区过滤后的活跃资产（`agents` 与 `activeRx`）。
+
+#### 评分与问题计数模型（SSOT）
+- **待优化问题总数**：`issueCount = secretRiskCount + brokenSymlinkCount + unpinnedMcpCount + hardcodedPathCount + userSkillCount`
+- **可迁移健康分（0–100）**：
+  `rawPenalty = userSkillCount * 4 + brokenSymlinkCount * 10 + unpinnedMcpCount * 8 + secretRiskCount * 12 + hardcodedPathCount * 6`
+  `score = Math.max(0, 100 - Math.min(100, rawPenalty))`
+
+#### 5 类防绑死检测项与 ELI5 大白话说明
+
+| 检测项 | SSOT 字段与数据来源 | 单项扣分 | ELI5 大白话解读（面向非程序员） | 建议动作 |
+|---|---|---:|---|---|
+| **含明文密钥配置** | `secretRiskCount`（同源 `activeRx` 中 `rule_id === "SEC-01"`） | `-12` | 把密码直接写死在配置文件里，换电脑、备份或发给别人时最容易泄露。导出备份包时会自动帮你抹掉，平时也建议改用环境变量。 | 查看脱敏位置 / 改用环境变量 |
+| **失效软链** | `brokenSymlinkCount`（`liveSkills` 中 `symlink_broken === true`） | `-10` | 这个快捷方式指向的原文件已经不见了，留着不仅占目录还会拖累跨机同步，打包时会自动跳过。 | 一键移入隔离区清理 |
+| **未锁版本的动态 MCP** | `unpinnedMcpCount`（`mcp_servers` 中 `unpinned_dynamic === true`，如 `npx -y` / `uvx` 无 `@version`） | `-8` | 每次启动都要临时去网上拉最新版，换电脑或断网时容易突然变样甚至打不开。把版本号锁死更稳妥。 | 复制锁版本建议 / 查看配置 |
+| **写死本机绝对路径参数** | `hardcodedPathCount`（MCP `args` 命中 `~/`、用户主目录绝对路径、`/home/` 或盘符绝对路径） | `-6` | 参数里绑死了当前电脑的用户名或文件夹位置，换一台电脑立刻找不到路径。改用环境变量或相对路径就能随身带走。 | 在访达查看配置并改相对路径 |
+| **私有目录独享未共享 Skills** | `userSkillCount`（`liveSkills` 中 `source_tier === "user"` 且未被静态升级/精简处方覆盖的非 `trimmable` 技能） | `-4` | 这些技能目前只放在单个 AI Agent 的私有文件夹里，切换别的 AI Agent 时带不走。归拢到 `~/.agents/skills/` 公共目录后，多款 AI Agent 都能直接共享。 | 查看路径 / 迁移至公共目录 |
+
+> 注：当用户在「概览」或「备份与防绑死」中将相关条目移入隔离区后，`activeRx` 与 `liveSkills` 实时刷新，`issueCount` 与 `score` 立即联动更新，保证无滞后、无两套数字。
+
+### 8.3 一键本地安全备份包（Safe Local Backup ZIP）
+
+1. **只读预览与一键离线打包**：
+   - 预览（`preview_local_backup`）与导出（`export_local_backup`）共用后端只读规划模块 `backup::plan()`，严格限定在注册表白名单根目录内采集 `instruction`、`skill`、`mcp_config` 三类文本资产，并复用 `quarantine.rs` 的路径规范化与越界 Containment 校验；
+   - 打包实现采用纯 Rust `zip` crate 或系统内置 `ditto -c -k --sequesterRsrc`，**不引入** `tauri-plugin-dialog` 或任何新系统权限（`capabilities/default.json` 保持零变更）。
+2. **默认自动脱敏（防泄密硬护栏）**：
+   - 所有待写入压缩包的配置文件与脚本均须经过 `scanner/parsers.rs` 的 `scan_text_for_secrets` 扫描；
+   - 命中疑似明文密钥时，默认在备份副本中自动替换为 `<REDACTED:KEY_NAME>` 占位符（原文件只读不改），累加 `redacted_secret_count` 并写入 `manifest.json` 的 `redacted_paths` 列表，方便用户在恢复到新机器后按清单逐项补填；若命中不可安全脱敏的高危文件，则自动剔除并记入 `excluded`（原因 `secret_risk`）；
+   - 失效软链（`broken_symlink`）、不可读/超限文件（`unreadable`）、越界路径（`outside_allowlist`）同样记入 `excluded`，在 UI 透明告知不黑盒静默丢弃。
+3. **固定安全落盘路径与透明校验清单**：
+   - 后端固定输出至 `~/Downloads/AgentSense-Backup-YYYYMMDD-HHMMSS.zip`（同秒重名自动追加 `-2`；若 `~/Downloads` 不存在或不可写，则安全回退至 `app_data_dir()/backups/`）；
+   - 采用同目录 `.tmp-...` 临时文件写入完成后 `fs::rename` 原子落盘，绝不接受前端传入目标路径（从根源阻断任意文件写入风险）；
+   - ZIP 根目录强制包含 `manifest.json`（含 `schema_version: "0.3-backup-1"`、`created_at`、`app_version`、`files: [{ archive_path, bytes, sha256 }]`、`redacted_paths`，严禁写入任何密钥值）。
+4. **导出后一键定位**：
+   - 导出成功后弹出清晰反馈，直接复用现有 `reveal_in_finder(result.archive_path)` 命令（底层调用 `open -R`）在 macOS 访达中高亮选中刚生成的压缩包。
+
+### 8.4 Contract-First 与 SSOT 约束
+
+#### 最小契约增量（`contracts/tauri-commands.yaml`）
+v0.3 仅新增 **4 个类型**与 **2 个无参命令**（Events 零新增，Tauri 权限零新增）：
+
+- **Types（+4）**：
+  - `BackupAssetItem`：`id: string`、`kind: "instruction" | "skill" | "mcp_config"`、`agent_id: string`、`display_name: string`、`source_path: string`、`archive_path: string`、`bytes: number`、`estimated_tokens: number`、`redacted: boolean`
+  - `BackupExcludedItem`：`source_path: string`、`agent_id: string`、`reason: "secret_risk" | "broken_symlink" | "unreadable" | "outside_allowlist"`
+  - `BackupPreview`：`generated_at: string`、`archive_name: string`、`target_dir: string`、`suggested_path: string`、`agent_count: number`、`asset_count: number`、`file_count: number`、`total_bytes: number`、`redacted_secret_count: number`、`assets: BackupAssetItem[]`、`excluded: BackupExcludedItem[]`
+  - `BackupExportResult`：`archive_name: string`、`archive_path: string`、`asset_count: number`、`file_count: number`、`bytes: number`、`sha256: string`、`redacted_secret_count: number`、`exported_at: string`
+- **Commands（+2）**：
+  - `preview_local_backup()` → `BackupPreview`（只读盘点可备份资产、预计体积与将被自动抹除的密钥数）
+  - `export_local_backup()` → `BackupExportResult`（执行脱敏打包、生成 SHA-256 `manifest.json` 并原子落盘）
+
+#### 三处单一统计口径（SSOT）规则
+App 初始化及每次 `⌘R` 重新扫描后同步刷新 `backupPreview`，并与 `report`、`quarantine` 一同传入 `computeCheckupMetrics` 产出 `metrics.portability`（无 `backupPreview` 时自动回退为扫描文本估算值，有 `backupPreview` 时以权威打包预览为准）：
+1. **概览页（`Overview`）顶部「防绑死与安全备份」摘要条**：展示 `score`、`issueCount`、`archiveCount` / `archiveBytes` 与 `redactedCount`；
+2. **左侧章节栏第 5 章角标 &「备份与防绑死（`Backup & Portability`）」主页面**：角标数值 = 摘要条待优化项数 = 主页面问题列表条目总和（`issueCount`）；
+3. **导出 Markdown 体检简报（`buildMarkdownReport`）**：新增 `## 备份与防绑死 / Backup & Portability` 章节，直接读取 `m.portability`，严禁重新计算。
+
+#### Phase 3 落地验收门禁
+代码改动前须先走 `contracts/tauri-commands.yaml` → `npx tsx scripts/generate-from-contract.ts` → `bash scripts/check_contract.sh`；提交前须全绿通过 `bash scripts/check.sh`、`(cd app/src-tauri && cargo test)`、`pnpm build`，并完成浅/深双模及 `880px` 最小窗宽渲染截图验收与三处数字一致性核验。

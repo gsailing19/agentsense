@@ -177,9 +177,13 @@ class TestMcpObservatory(unittest.TestCase):
             self.assertIn("context tax", badge)
 
     def test_capsules_jsonld_badges_and_audit_pass(self) -> None:
-        pages = [ROOT / "site" / "index.html", ROOT / "site" / "benchmarks" / "index.html"]
+        pages = [
+            ROOT / "site" / "index.html",
+            ROOT / "site" / "benchmarks" / "index.html",
+            ROOT / "site" / "privacy" / "index.html",
+        ]
         pages += sorted((ROOT / "site" / "benchmarks" / "mcp").glob("*/index.html"))
-        self.assertEqual(len(pages), 52)
+        self.assertEqual(len(pages), 53)
         for page in pages:
             text = page.read_text(encoding="utf-8")
             self.assertEqual(len(re.findall(r"<h1\b", text, re.I)), 1, str(page))

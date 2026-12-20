@@ -1,6 +1,6 @@
 import { useLocale } from "../contexts/LocaleContext";
 import type { ByokConfig, ByokDiagnosisResult, CheckupProgressEvent, CheckupReport, PrescriptionAction, PrescriptionItem } from "../lib/contract.generated";
-import { formatTokens, type CheckupMetrics } from "../lib/metrics";
+import { formatKb, formatTokens, type CheckupMetrics } from "../lib/metrics";
 import { FindingRow } from "./FindingRow";
 
 export type FilterCategory = "all" | "danger" | "upgrade" | "prune";
@@ -22,6 +22,7 @@ interface ReportViewProps {
   onRunByok: () => void;
   onOpenPrefs: () => void;
   onGotoBills: () => void;
+  onGotoBackup: () => void;
   onAction: (rx: PrescriptionItem, action: PrescriptionAction) => Promise<void>;
 }
 
@@ -42,6 +43,7 @@ export function ReportView({
   onRunByok,
   onOpenPrefs,
   onGotoBills,
+  onGotoBackup,
   onAction,
 }: ReportViewProps) {
   const { isZh } = useLocale();
@@ -70,13 +72,13 @@ export function ReportView({
               <p className="sheet-lead">
                 {progress?.detail ||
                   (isZh
-                    ? "读取已装助手的技能与 MCP 配置，全部在本地完成。"
+                    ? "读取已装 AI Agent 的技能与 MCP 配置，全部在本地完成。"
                     : "Reading installed agent skills and MCP configs offline.")}
               </p>
             </>
           ) : !report ? (
             <>
-              <h1>{isZh ? "检查本机 AI 助手配置" : "Check your local AI agents"}</h1>
+              <h1>{isZh ? "检查本机 AI Agent 配置" : "Check your local AI agents"}</h1>
               <p className="sheet-lead">
                 {isZh
                   ? "统计每轮常驻 Token 开销，排查重复拷贝、官方替代与明文密钥风险，全程离线。"
@@ -149,7 +151,7 @@ export function ReportView({
               <p className="sheet-lead">
                 {isZh ? (
                   <>
-                    {metrics.agents.length} 个助手每轮开场先占{" "}
+                    {metrics.agents.length} 个 AI Agent 每轮开场先占{" "}
                     {formatTokens(metrics.totalTokens)}&nbsp;Token
                     {metrics.totalTrim > 0
                       ? `；停用下方冗余项可省 ${formatTokens(metrics.totalTrim)}\u00A0Token，随时可还原。`
@@ -234,6 +236,77 @@ export function ReportView({
           </div>
         </div>
       </header>
+
+      {report && (
+        <section
+          className="portability-strip"
+          aria-label={isZh ? "防绑死与安全备份摘要" : "Portability & safe backup summary"}
+        >
+          <div className="portability-strip-left">
+            <div className="portability-score-inline">
+              <div className="portability-score-num tabular">
+                {metrics.portability.score}
+                <span> / 100</span>
+              </div>
+              <div className="portability-score-label">
+                {isZh ? "防绑死评分" : "Portability"}
+              </div>
+            </div>
+            <div className="portability-copy">
+              <div className="portability-copy-title tabular">
+                {metrics.portability.issueCount > 0 ? (
+                  <span className="warn-inline">
+                    {isZh
+                      ? `${metrics.portability.issueCount} 项待优化`
+                      : `${metrics.portability.issueCount} to fix`}
+                  </span>
+                ) : (
+                  <span className="ok-inline">
+                    {isZh ? "状态良好" : "Healthy"}
+                  </span>
+                )}
+                {" · "}
+                {isZh
+                  ? `${metrics.portability.archiveCount} 项配置与技能可安全打包（约 ${formatKb(metrics.portability.archiveBytes)}）`
+                  : `${metrics.portability.archiveCount} configs & skills ready to pack (~${formatKb(metrics.portability.archiveBytes)})`}
+              </div>
+              <div className="portability-copy-sub">
+                {metrics.portability.redactedCount > 0 ? (
+                  isZh ? (
+                    <>
+                      离线备份将
+                      <strong>
+                        自动抹除 {metrics.portability.redactedCount} 处明文密码
+                      </strong>
+                      ，钥匙串与 .env 绝不入包
+                    </>
+                  ) : (
+                    <>
+                      Offline backup will{" "}
+                      <strong>
+                        auto-redact {metrics.portability.redactedCount} plaintext{" "}
+                        {metrics.portability.redactedCount === 1 ? "secret" : "secrets"}
+                      </strong>
+                      ; Keychain &amp; .env never included
+                    </>
+                  )
+                ) : isZh ? (
+                  <>未检出明文密码，钥匙串与 .env 绝不入包</>
+                ) : (
+                  <>No plaintext secrets detected; Keychain &amp; .env never included</>
+                )}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn-editorial-ghost"
+            onClick={onGotoBackup}
+          >
+            {isZh ? "备份与防绑死 ›" : "Backup & Portability ›"}
+          </button>
+        </section>
+      )}
 
       {error && (
         <div className="error-banner" role="alert">
@@ -418,10 +491,10 @@ export function ReportView({
 
       {scanning && !report ? (
         <div className="state-panel">
-          <h2>{isZh ? "正在扫描本地助手配置" : "Scanning local agent configs"}</h2>
+          <h2>{isZh ? "正在扫描本机 AI Agent 配置" : "Scanning local agent configs"}</h2>
           <p>
             {isZh
-              ? "读取已装助手的技能、指令文件与 MCP 配置，全程离线。"
+              ? "读取已装 AI Agent 的技能、指令文件与 MCP 配置，全程离线。"
               : "Reading installed skills, instruction files, and MCP configs offline."}
           </p>
         </div>
@@ -444,7 +517,7 @@ export function ReportView({
           </h2>
           <p>
             {isZh
-              ? "可以查看各助手的 Token 账单，或在设置中开启自有模型做语义重叠分析。"
+              ? "可以查看各 AI Agent 的 Token 账单，或在设置中开启自有模型做语义重叠分析。"
               : "Review per-agent Token Bills or enable an optional BYOK model in Settings for semantic overlap checks."}
           </p>
           <div style={{ display: "inline-flex", gap: "10px" }}>

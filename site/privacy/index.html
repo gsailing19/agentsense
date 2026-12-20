@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Privacy Policy — AgentSense (100% Local-First macOS Agent Checkup)</title>
+  <meta name="description" content="AgentSense runs 100% offline on your Mac by default. Zero telemetry, zero analytics scripts, zero cloud upload of your agent files, local redacted backup ZIPs, and optional BYOK keys stored strictly in macOS Keychain." />
+  <link rel="canonical" href="https://agentsense.net/privacy/" />
+  <link rel="alternate" type="application/atom+xml" title="AgentSense Updates" href="https://agentsense.net/atom.xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://agentsense.net/privacy/" />
+  <meta property="og:title" content="Privacy Policy — AgentSense" />
+  <meta property="og:description" content="100% local-first offline checkup, local secret-scrubbed backup ZIPs, zero telemetry, and optional BYOK keys stored strictly in macOS Keychain." />
+  <meta property="og:image" content="https://agentsense.net/assets/social-preview.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Privacy Policy — AgentSense" />
+  <meta name="twitter:description" content="Local-first offline macOS checkup for 10 AI Agents with zero telemetry, local redacted backup ZIPs, and optional BYOK keys kept in macOS Keychain." />
+  <meta name="twitter:image" content="https://agentsense.net/assets/social-preview.png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://paretoarc.com/#org","name":"Pareto Arc","url":"https://paretoarc.com","logo":"https://paretoarc.com/assets/icon-512.png","image":"https://paretoarc.com/assets/og-card.png","description":"Independent AI and software studio crafting deterministic developer tools, privacy-first utilities, and calm consumer apps.","email":"mailto:hello@paretoarc.com","founder":{"@id":"https://paretoarc.com/#founder"},"sameAs":["https://github.com/gsailing19","https://x.com/redplanet_g","https://agentsense.net","https://cavoko.com","https://fata.uk"]},{"@type":"Person","@id":"https://paretoarc.com/#founder","name":"Sailing","alternateName":["gsailing19","Redplanet"],"url":"https://github.com/gsailing19","worksFor":{"@id":"https://paretoarc.com/#org"}},{"@type":"WebPage","@id":"https://agentsense.net/privacy/#webpage","url":"https://agentsense.net/privacy/","name":"Privacy Policy — AgentSense","description":"AgentSense runs 100% offline on your Mac by default. Zero telemetry, zero analytics scripts, zero cloud upload of your agent files, local redacted backup ZIPs, and optional BYOK keys stored strictly in macOS Keychain.","inLanguage":"en","publisher":{"@id":"https://paretoarc.com/#org"},"breadcrumb":{"@id":"https://agentsense.net/privacy/#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://agentsense.net/privacy/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"AgentSense","item":"https://agentsense.net/"},{"@type":"ListItem","position":2,"name":"Privacy Policy","item":"https://agentsense.net/privacy/"}]}]}</script>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --ink: #1C1A17;
+      --ink-muted: #5C574F;
+      --border: rgba(28, 26, 23, 0.11);
+      --accent: #C85A28;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141311;
+        --surface: #1D1B18;
+        --ink: #F5F2EC;
+        --ink-muted: #A9A39A;
+        --border: rgba(245, 242, 236, 0.12);
+        --accent: #E87A48;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 1.05rem;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .lang-toggle {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 550;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .lang-btn[aria-pressed="true"] {
+      background: var(--bg);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .nav-back {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+    .nav-back:hover { color: var(--ink); }
+    h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.35rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+    }
+    .lead {
+      color: var(--ink-muted);
+      font-size: 1.05rem;
+      margin: 0 0 28px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 26px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 0 0 10px;
+      letter-spacing: -0.01em;
+    }
+    p, ul { margin: 0 0 12px; }
+    p:last-child, ul:last-child { margin-bottom: 0; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); }
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">
+        <img src="/assets/icon-192.png" width="28" height="28" alt="" aria-hidden="true" style="border-radius:6px;" />
+        <span>AgentSense</span>
+      </a>
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
+        </div>
+        <a class="nav-back" href="/" data-i18n="back">&larr; Back to AgentSense</a>
+      </div>
+    </header>
+
+    <main>
+      <h1 data-i18n="h1">Privacy Policy</h1>
+      <p class="lead" data-i18n="lead">Effective December 2026 &middot; Applies to the AgentSense macOS desktop application and agentsense.net.</p>
+
+      <section class="card">
+        <h2 data-i18n="s1_h">1. 100% Local-First Offline Checkup by Default</h2>
+        <p data-i18n="s1_p1">Your configuration files, prompts, skills, MCP schemas, and token bills stay on your Mac. By default, AgentSense scans local directories completely offline inside its native Rust engine and makes zero outbound network connections.</p>
+        <ul>
+          <li data-i18n="s1_li1">Automatic secret redaction: Whenever AgentSense detects stray API keys or credentials in local files during a checkup, matched values are masked locally in memory and are never transmitted anywhere.</li>
+          <li data-i18n="s1_li2">Zero telemetry or crash phoning: The desktop app embeds no analytics SDKs, no crash-reporting beacons, and no background telemetry.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="s2_h">2. Optional Bring-Your-Own-Key (BYOK) Diagnosis</h2>
+        <p data-i18n="s2_p">AgentSense operates fully without an API key. If you explicitly choose to configure your own LLM API key for optional subtraction advice:</p>
+        <ul>
+          <li data-i18n="s2_li1">Your API key is stored exclusively inside your local macOS Keychain and is never sent to AgentSense or Pareto Arc servers.</li>
+          <li data-i18n="s2_li2">Requests are sent directly from your Mac to the model provider endpoint you configured, containing only sanitized diagnostic metadata that you explicitly trigger.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="s3_h">3. Local Redacted Backup Export</h2>
+        <p data-i18n="s3_p">One-click backup ZIPs are created 100% offline on your Mac and are never uploaded anywhere:</p>
+        <ul>
+          <li data-i18n="s3_li1">The ZIP is written to ~/Downloads/AgentSense-Backup-*.zip with a SHA-256 verification manifest.json; your original files are never modified.</li>
+          <li data-i18n="s3_li2">Detected inline secrets are scrubbed to &lt;REDACTED_BY_AGENTSENSE&gt; placeholders inside archive copies only and recorded in the manifest for later refill.</li>
+          <li data-i18n="s3_li3">Project .env files, macOS Keychain credentials, and ~/.agentsense/quarantine/ contents are always excluded from the archive.</li>
+          <li data-i18n="s3_li4">Broken symlinks, unreadable or oversized files, and paths outside the allowlist are skipped transparently and listed in the preview.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="s4_h">4. Website &amp; Benchmark Badges (agentsense.net)</h2>
+        <p data-i18n="s4_p">Zero tracking scripts or cookies. Static documentation pages, MCP token benchmark cards (/benchmarks/), and SVG badges (/badges/) set no cookies, load no Google Analytics or third-party trackers, and do not fingerprint visitors. Pages are served via Cloudflare Pages, which transiently processes standard HTTP routing metadata (IP address and user agent) for security and DDoS mitigation.</p>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="s5_h">5. Open Source Verification &amp; Contact</h2>
+        <p>
+          <span data-i18n="s5_p1a">AgentSense is MIT-licensed open-source software</span>
+          (<a href="https://github.com/gsailing19/agentsense" rel="noopener">github.com/gsailing19/agentsense</a>)
+          <span data-i18n="s5_p1b">published by</span>
+          <a href="https://paretoarc.com">Pareto Arc</a>.
+          <span data-i18n="s5_p1c">You can audit every line of source code directly.</span>
+        </p>
+        <p>
+          <span data-i18n="s5_p2a">For privacy questions, contact</span>
+          <a href="mailto:hello@paretoarc.com">hello@paretoarc.com</a>.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <span data-i18n="foot_left">&copy; 2026 Pareto Arc &middot; MIT Open Source</span>
+      <span><a href="/" data-i18n="foot_home">Home</a> &middot; <a href="/benchmarks/" data-i18n="foot_bench">MCP Benchmarks</a> &middot; <a href="https://paretoarc.com/privacy/">Studio Privacy</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const copy = {
+      en: {
+        page_title: "Privacy Policy — AgentSense (100% Local-First macOS Agent Checkup)",
+        back: "← Back to AgentSense",
+        h1: "Privacy Policy",
+        lead: "Effective December 2026 · Applies to the AgentSense macOS desktop application and agentsense.net.",
+        s1_h: "1. 100% Local-First Offline Checkup by Default",
+        s1_p1: "Your configuration files, prompts, skills, MCP schemas, and token bills stay on your Mac. By default, AgentSense scans local directories completely offline inside its native Rust engine and makes zero outbound network connections.",
+        s1_li1: "Automatic secret redaction: Whenever AgentSense detects stray API keys or credentials in local files during a checkup, matched values are masked locally in memory and are never transmitted anywhere.",
+        s1_li2: "Zero telemetry or crash phoning: The desktop app embeds no analytics SDKs, no crash-reporting beacons, and no background telemetry.",
+        s2_h: "2. Optional Bring-Your-Own-Key (BYOK) Diagnosis",
+        s2_p: "AgentSense operates fully without an API key. If you explicitly choose to configure your own LLM API key for optional subtraction advice:",
+        s2_li1: "Your API key is stored exclusively inside your local macOS Keychain and is never sent to AgentSense or Pareto Arc servers.",
+        s2_li2: "Requests are sent directly from your Mac to the model provider endpoint you configured, containing only sanitized diagnostic metadata that you explicitly trigger.",
+        s3_h: "3. Local Redacted Backup Export",
+        s3_p: "One-click backup ZIPs are created 100% offline on your Mac and are never uploaded anywhere:",
+        s3_li1: "The ZIP is written to ~/Downloads/AgentSense-Backup-*.zip with a SHA-256 verification manifest.json; your original files are never modified.",
+        s3_li2: "Detected inline secrets are scrubbed to <REDACTED_BY_AGENTSENSE> placeholders inside archive copies only and recorded in the manifest for later refill.",
+        s3_li3: "Project .env files, macOS Keychain credentials, and ~/.agentsense/quarantine/ contents are always excluded from the archive.",
+        s3_li4: "Broken symlinks, unreadable or oversized files, and paths outside the allowlist are skipped transparently and listed in the preview.",
+        s4_h: "4. Website & Benchmark Badges (agentsense.net)",
+        s4_p: "Zero tracking scripts or cookies. Static documentation pages, MCP token benchmark cards (/benchmarks/), and SVG badges (/badges/) set no cookies, load no Google Analytics or third-party trackers, and do not fingerprint visitors. Pages are served via Cloudflare Pages, which transiently processes standard HTTP routing metadata (IP address and user agent) for security and DDoS mitigation.",
+        s5_h: "5. Open Source Verification & Contact",
+        s5_p1a: "AgentSense is MIT-licensed open-source software",
+        s5_p1b: "published by",
+        s5_p1c: "You can audit every line of source code directly.",
+        s5_p2a: "For privacy questions, contact",
+        foot_left: "© 2026 Pareto Arc · MIT Open Source",
+        foot_home: "Home",
+        foot_bench: "MCP Benchmarks"
+      },
+      zh: {
+        page_title: "隐私政策 — AgentSense（100% 本地优先的 macOS AI Agent 体检工具）",
+        back: "← 返回 AgentSense",
+        h1: "隐私政策",
+        lead: "生效日期：2026 年 12 月 · 适用于 AgentSense macOS 桌面应用与 agentsense.net 官网。",
+        s1_h: "1. 默认 100% 本地优先离线体检",
+        s1_p1: "你的配置文件、提示词、技能、MCP 配置与 Token 账单都只留在你的 Mac 上。默认情况下，AgentSense 完全离线地在原生 Rust 引擎中扫描本地目录，不会发起任何外部网络连接。",
+        s1_li1: "自动密钥脱敏：体检过程中一旦在本地文件里发现疑似 API Key 或凭据，匹配到的值只会在本机内存中被遮蔽脱敏，绝不会传输到任何地方。",
+        s1_li2: "零遥测与零崩溃回传：桌面应用不内嵌任何分析 SDK、崩溃上报信标或后台遥测。",
+        s2_h: "2. 可选的 Bring-Your-Own-Key (BYOK) 模型诊断",
+        s2_p: "AgentSense 在没有 API Key 的情况下也能完整运行。只有当你明确配置自己的 LLM API Key 以启用可选诊断建议时：",
+        s2_li1: "你的 API Key 仅保存在本机 macOS 钥匙串（Keychain）中，绝不会发送给 AgentSense 或 Pareto Arc 服务器。",
+        s2_li2: "请求由你的 Mac 直接发往你配置的模型服务端点，且仅包含你主动触发的脱敏诊断元数据。",
+        s3_h: "3. 本地脱敏安全备份导出",
+        s3_p: "一键安全备份包全程在你的 Mac 本地离线生成，不会上传到任何云端：",
+        s3_li1: "压缩包固定写入 ~/Downloads/AgentSense-Backup-*.zip，并附带 SHA-256 校验清单 manifest.json；你的原始文件始终只读不改。",
+        s3_li2: "压缩包副本中检出的明文密钥会自动替换为 <REDACTED_BY_AGENTSENSE> 占位符，并在清单中列出路径以便换机后补填。",
+        s3_li3: "项目 .env 文件、macOS 钥匙串凭据与 ~/.agentsense/quarantine/ 隔离区内容绝不会进入备份包。",
+        s3_li4: "失效软链、不可读或超限文件，以及白名单之外的路径会被自动排除并在界面透明列出。",
+        s4_h: "4. 网站与基准徽章（agentsense.net）",
+        s4_p: "零跟踪脚本、零 Cookie。静态文档页、MCP Token 空载税榜单（/benchmarks/）与 SVG 徽章（/badges/）不设置任何 Cookie，不加载 Google Analytics 或第三方跟踪器，也不对访客进行指纹识别。页面通过 Cloudflare Pages 提供服务，其仅为安全与 DDoS 防护临时处理标准 HTTP 路由元数据（IP 地址与 User-Agent）。",
+        s5_h: "5. 开源核验与联系方式",
+        s5_p1a: "AgentSense 是 MIT 许可的开源软件",
+        s5_p1b: "由",
+        s5_p1c: "发布，你可以逐行审阅全部源代码。",
+        s5_p2a: "如有隐私相关问题，请联系",
+        foot_left: "© 2026 Pareto Arc · MIT 开源许可",
+        foot_home: "首页",
+        foot_bench: "MCP 基准榜单"
+      }
+    };
+
+    let currentLang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+    try {
+      const savedLang = localStorage.getItem("agentsense-lang");
+      if (savedLang === "en" || savedLang === "zh") currentLang = savedLang;
+    } catch (_) {}
+    const urlLang = new URLSearchParams(location.search).get("lang");
+    if (urlLang === "en" || urlLang === "zh") currentLang = urlLang;
+
+    function applyLang(lang) {
+      currentLang = lang;
+      try { localStorage.setItem("agentsense-lang", lang); } catch (_) {}
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.title = copy[lang].page_title;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (copy[lang][key] !== undefined) el.textContent = copy[lang][key];
+      });
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.lang === lang ? "true" : "false");
+      });
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+
+    applyLang(currentLang);
+  </script>
+</body>
+</html>

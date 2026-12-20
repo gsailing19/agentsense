@@ -54,7 +54,7 @@ export function BillsView({
           <h1>{isZh ? "Token 账单" : "Token Bills"}</h1>
           <p className="sheet-lead tabular">
             {isZh
-              ? `${metrics.agents.length} 个助手 · ${metrics.totalSkills} 项技能 · ${metrics.totalMcp} 个 MCP，按每轮常驻开销排序。`
+              ? `${metrics.agents.length} 个 AI Agent · ${metrics.totalSkills} 项技能 · ${metrics.totalMcp} 个 MCP，按每轮常驻开销排序。`
               : `${metrics.agents.length} ${metrics.agents.length === 1 ? "agent" : "agents"} · ${metrics.totalSkills} ${metrics.totalSkills === 1 ? "skill" : "skills"} · ${metrics.totalMcp} MCP, sorted by per-turn overhead.`}
           </p>
         </div>

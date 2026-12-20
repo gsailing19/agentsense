@@ -247,3 +247,52 @@ pub struct CheckupProgressEvent {
     pub total: i64,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BackupAssetItem {
+    pub id: String,
+    /// Valid values: instruction | skill | mcp_config
+    pub kind: String,
+    pub agent_id: String,
+    pub display_name: String,
+    pub source_path: String,
+    pub archive_path: String,
+    pub bytes: i64,
+    pub estimated_tokens: i64,
+    pub redacted: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BackupExcludedItem {
+    pub source_path: String,
+    pub agent_id: String,
+    /// Valid values: secret_risk | broken_symlink | unreadable | outside_allowlist
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BackupPreview {
+    pub generated_at: String,
+    pub archive_name: String,
+    pub target_dir: String,
+    pub suggested_path: String,
+    pub agent_count: i64,
+    pub asset_count: i64,
+    pub file_count: i64,
+    pub total_bytes: i64,
+    pub redacted_secret_count: i64,
+    pub assets: Vec<BackupAssetItem>,
+    pub excluded: Vec<BackupExcludedItem>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BackupExportResult {
+    pub archive_name: String,
+    pub archive_path: String,
+    pub asset_count: i64,
+    pub file_count: i64,
+    pub bytes: i64,
+    pub sha256: String,
+    pub redacted_secret_count: i64,
+    pub exported_at: String,
+}
+

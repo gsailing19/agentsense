@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>AgentSense — Local Checkup &amp; Subtraction Advisor for AI Agents</title>
-  <meta name="description" content="Offline pure-Rust macOS desktop app that audits Antigravity, Claude Code, Codex CLI, and Grok Build for context token bloat, duplicate skills, official upgrades, and stray secrets." />
+  <meta name="description" content="Offline pure-Rust macOS app that checks 10 local AI Agents for per-turn context token bloat, reversible quarantine, and one-click secret-scrubbed backup ZIPs for cross-agent portability." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://agentsense.net/" />
   <meta property="og:title" content="AgentSense — Subtract the bloat from your AI agents" />
-  <meta property="og:description" content="Offline pure-Rust macOS checkup for Antigravity, Claude Code, Codex CLI, and Grok Build. Apple Developer ID notarized and MIT open source." />
+  <meta property="og:description" content="Offline pure-Rust macOS checkup for 10 local AI Agents: per-turn context token bloat, reversible quarantine, and one-click secret-scrubbed backup ZIPs for cross-agent portability." />
   <meta property="og:image" content="https://agentsense.net/assets/social-preview.png" />
   <meta property="og:image:width" content="1280" />
   <meta property="og:image:height" content="640" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="AgentSense — Subtract the bloat from your AI agents" />
-  <meta name="twitter:description" content="Offline pure-Rust macOS checkup for Antigravity, Claude Code, Codex CLI, and Grok Build." />
+  <meta name="twitter:description" content="Offline pure-Rust macOS checkup for 10 local AI Agents: per-turn context token bloat, reversible quarantine, and one-click secret-scrubbed backup ZIPs for cross-agent portability." />
   <meta name="twitter:image" content="https://agentsense.net/assets/social-preview.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
@@ -66,12 +66,19 @@
         "url": "https://agentsense.net/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS 12+",
-        "softwareVersion": "0.2.2",
+        "softwareVersion": "0.3.0",
         "isAccessibleForFree": true,
         "license": "https://opensource.org/licenses/MIT",
         "codeRepository": "https://github.com/gsailing19/agentsense",
         "downloadUrl": "https://github.com/gsailing19/agentsense/releases/latest",
-        "description": "Offline pure-Rust macOS desktop app that audits Antigravity, Claude Code, Codex CLI, and Grok Build for context token bloat, duplicate skills, official upgrades, and stray secrets.",
+        "description": "Offline pure-Rust macOS desktop app that audits 10 local AI Agents for per-turn context token bloat, runs a cross-agent portability checkup, offers reversible quarantine, and exports one-click offline secret-redacted backup ZIPs with a SHA-256 manifest.",
+        "featureList": [
+          "Offline checkup across 10 local AI Agents (rules, skills, MCP configs)",
+          "Per-turn context token bloat and redundancy billing",
+          "Reversible quarantine with one-click restore",
+          "Cross-agent portability and anti-lock-in checkup",
+          "One-click offline secret-redacted backup ZIP with SHA-256 manifest"
+        ],
         "author": { "@id": "https://paretoarc.com/#org" },
         "publisher": { "@id": "https://paretoarc.com/#org" },
         "offers": {
@@ -562,8 +569,8 @@
     /* Privacy Columns */
     .privacy-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 36px 56px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 36px 44px;
     }
     .privacy-item {
       padding-top: 20px;
@@ -615,7 +622,8 @@
     }
     .footer-links {
       display: flex;
-      gap: 24px;
+      flex-wrap: wrap;
+      gap: 10px 24px;
     }
     .footer-links a:hover { color: var(--ink-1); }
 
@@ -635,7 +643,7 @@
       .split-editorial { grid-template-columns: 1fr; gap: 36px; }
       .rule-row { grid-template-columns: 1fr; gap: 6px; }
       .privacy-grid { grid-template-columns: 1fr; gap: 28px; }
-      .stage-tabs { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+      .stage-tabs { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); }
       .stage-tab { padding: 7px 6px; font-size: 0.8125rem; }
       .demo-panel { padding: 20px; }
     }
@@ -672,7 +680,7 @@
     <section class="hero">
       <h1 data-i18n="hero_title">Subtract the bloat from your AI agents.</h1>
       <p class="hero-sub" data-i18n="hero_sub">
-        Run a fast offline checkup across Antigravity, Claude Code, Codex CLI, and Grok Build. Catch token bloat, outdated copies, and stray secrets in seconds.
+        Run a fast offline checkup across 10 local AI Agent setups—catch hidden per-turn token bloat, spot stray secrets, run a cross-agent portability checkup, and export a one-click redacted backup in seconds.
       </p>
       <a class="cta-primary" href="https://github.com/gsailing19/agentsense/releases/latest" data-i18n="cta_download">
         Download for macOS
@@ -685,6 +693,7 @@
         <div class="stage-tabs" role="tablist" aria-label="App screenshots">
           <button type="button" class="stage-tab" role="tab" data-view="overview" aria-selected="true" data-i18n="tab_overview">Checkup Overview</button>
           <button type="button" class="stage-tab" role="tab" data-view="bills" aria-selected="false" data-i18n="tab_bills">Token Bills</button>
+          <button type="button" class="stage-tab" role="tab" data-view="backup" aria-selected="false" data-i18n="tab_backup">Backup &amp; Portability</button>
           <button type="button" class="stage-tab" role="tab" data-view="preferences" aria-selected="false" data-i18n="tab_prefs">BYOK &amp; Privacy</button>
         </div>
         <div class="stage-frame">
@@ -819,7 +828,7 @@
     <section class="section" id="privacy">
       <h2 data-i18n="priv_h2">Built to stay on your machine</h2>
       <p class="section-intro" data-i18n="priv_intro">
-        AgentSense is a 6.7 MB pure-Rust Tauri 2 desktop app with no background daemon, no Python sidecar, and no silent telemetry.
+        Lightweight pure-Rust Tauri 2 native app with no background daemon, no Python sidecar, and no silent telemetry.
       </p>
 
       <div class="privacy-grid">
@@ -838,6 +847,14 @@
         <div class="privacy-item">
           <h3 data-i18n="p4_t">Reversible quarantine, never raw delete</h3>
           <p data-i18n="p4_d">Disabled skills move atomically into ~/.agentsense/quarantine/ with symlinks preserved and one-click restore, while host-managed plugins stay protected.</p>
+        </div>
+        <div class="privacy-item">
+          <h3 data-i18n="p5_t">One-click redacted backup ZIP</h3>
+          <p data-i18n="p5_d">Packs your rules, skills, and MCP configs offline into ~/Downloads/AgentSense-Backup-*.zip with a SHA-256 manifest.json; inline keys are scrubbed (&lt;REDACTED_BY_AGENTSENSE&gt;) inside the ZIP without ever touching your original files, while .env and Keychain credentials stay excluded.</p>
+        </div>
+        <div class="privacy-item">
+          <h3 data-i18n="p6_t">Cross-Agent anti-lock-in checkup</h3>
+          <p data-i18n="p6_d">Flags absolute paths, single-vendor lock-in formats, and scattered instructions across 10 AI Agents so you can migrate or run multiple tools side by side with zero friction.</p>
         </div>
       </div>
     </section>
@@ -858,6 +875,7 @@
     <div class="footer-links">
       <a href="https://github.com/gsailing19/agentsense" target="_blank" rel="noopener">GitHub</a>
       <a href="/benchmarks/" data-i18n="nav_bench">MCP Benchmarks</a>
+      <a href="/privacy/" data-i18n="nav_privacy">Privacy</a>
       <a href="https://github.com/gsailing19/agentsense/releases" target="_blank" rel="noopener" data-i18n="foot_rel">Releases</a>
       <a href="https://github.com/gsailing19/agentsense/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="foot_log">Changelog</a>
     </div>
@@ -871,11 +889,12 @@
         nav_privacy: "Privacy",
         nav_bench: "Benchmarks",
         hero_title: "Subtract the bloat from your AI agents.",
-        hero_sub: "Run a fast offline checkup across Antigravity, Claude Code, Codex CLI, and Grok Build. Catch token bloat, outdated copies, and stray secrets in seconds.",
+        hero_sub: "Run a fast offline checkup across 10 local AI Agent setups—catch hidden per-turn token bloat, spot stray secrets, run a cross-agent portability checkup, and export a one-click redacted backup in seconds.",
         cta_download: "Download for macOS",
         hero_note: "Apple Developer ID signed and notarized. Pure Rust, macOS 12+, MIT open source.",
         tab_overview: "Checkup Overview",
         tab_bills: "Token Bills",
+        tab_backup: "Backup & Portability",
         tab_prefs: "BYOK & Privacy",
         sub_h2: "See what taxes every turn",
         sub_intro: "Every always-on instruction file, duplicate skill, and extra MCP server quietly consumes context before you type a word. Toggle the findings below to see how reversible quarantine trims your budget.",
@@ -904,7 +923,7 @@
         r_hlt_g: "Health",
         r_hlt_d: "Finds broken skill symlinks and incomplete skill folders missing a valid SKILL.md entry file.",
         priv_h2: "Built to stay on your machine",
-        priv_intro: "AgentSense is a 6.7 MB pure-Rust Tauri 2 desktop app with no background daemon, no Python sidecar, and no silent telemetry.",
+        priv_intro: "Lightweight pure-Rust Tauri 2 native app with no background daemon, no Python sidecar, and no silent telemetry.",
         p1_t: "Offline by default",
         p1_d: "Local discovery and all 12 static audit rules run completely offline on your Mac without opening a single network connection.",
         p2_t: "Keys live only in macOS Keychain",
@@ -913,6 +932,10 @@
         p3_d: "Before sending any optional BYOK review, preview the exact JSON request. Usernames, home paths, and detected secrets are stripped automatically.",
         p4_t: "Reversible quarantine, never raw delete",
         p4_d: "Disabled skills move atomically into ~/.agentsense/quarantine/ with symlinks preserved and one-click restore, while host-managed plugins stay protected.",
+        p5_t: "One-click redacted backup ZIP",
+        p5_d: "Packs your rules, skills, and MCP configs offline into ~/Downloads/AgentSense-Backup-*.zip with a SHA-256 manifest.json; inline keys are scrubbed (<REDACTED_BY_AGENTSENSE>) inside the ZIP without ever touching your original files, while .env and Keychain credentials stay excluded.",
+        p6_t: "Cross-Agent anti-lock-in checkup",
+        p6_d: "Flags absolute paths, single-vendor lock-in formats, and scattered instructions across 10 AI Agents so you can migrate or run multiple tools side by side with zero friction.",
         close_h2: "Keep the skills you use. Quarantine the rest.",
         close_p: "Download the Apple-notarized macOS Universal DMG or inspect every line of Rust and TypeScript on GitHub.",
         foot_rel: "Releases",
@@ -924,11 +947,12 @@
         nav_privacy: "隐私边界",
         nav_bench: "空载税榜",
         hero_title: "给你的多 AI Agent 做一次彻底减法。",
-        hero_sub: "纯 Rust 本地离线体检 Antigravity、Claude Code、Codex CLI 与 Grok Build，几百毫秒算清 Token 隐形税、官方升级与明文密钥风险。",
+        hero_sub: "纯 Rust 本地离线盘点 10 类 AI Agent 配置与技能——跨工具防绑死体检、几百毫秒算清每轮 Token 隐形税、揪出明文密钥风险并一键脱敏备份。",
         cta_download: "下载 macOS 版",
         hero_note: "已通过 Apple Developer ID 签名与 Apple 公证。纯 Rust 零依赖，macOS 12+，MIT 开源。",
         tab_overview: "体检概览",
         tab_bills: "Token 账单",
+        tab_backup: "备份与防绑死",
         tab_prefs: "BYOK 与隐私",
         sub_h2: "看清每一轮对话的隐形税",
         sub_intro: "每一份常驻规则文件、散装重复技能与多余 MCP 配置，都会在你开口前悄悄吃掉上下文预算。勾选下方处方，实时预览可逆隔离后的瘦身效果。",
@@ -957,7 +981,7 @@
         r_hlt_g: "健康状态",
         r_hlt_d: "排查指向不存在目标的失效软链接，以及缺少入口文件 SKILL.md 的残缺技能目录。",
         priv_h2: "一切留在你的 Mac 本地",
-        priv_intro: "6.7 MB 纯 Rust Tauri 2 桌面应用，零 Python 边车，零遥测，不经允许绝不发出任何网络请求。",
+        priv_intro: "轻量纯 Rust 原生桌面应用（零 Electron 与 Python 依赖），零后台守护进程，零遥测，不经允许绝不发出任何网络请求。",
         p1_t: "默认 100% 离线运行",
         p1_d: "本地目录发现与全部 12 条静态规则完全在离线环境执行，断网一样流畅体检。",
         p2_t: "API Key 仅存 macOS Keychain",
@@ -966,6 +990,10 @@
         p3_d: "发起任何可选 AI 复检前，可逐行核对发出的 JSON；本机用户名、绝对路径与疑似密钥自动剔除。",
         p4_t: "可逆隔离，绝不直接硬删",
         p4_d: "停用的技能原子移入 ~/.agentsense/quarantine/，完整保留软链接并支持随时一键还原。",
+        p5_t: "一键脱敏安全备份包",
+        p5_d: "离线将你的规则、技能与 MCP 配置打包到 ~/Downloads/AgentSense-Backup-*.zip，附 SHA-256 manifest.json 校验清单；包内明文密钥自动抹除为 <REDACTED_BY_AGENTSENSE> 占位且绝不改动原文件，.env 与钥匙串凭据绝不入包。",
+        p6_t: "跨 AI Agent 防绑死体检",
+        p6_d: "自动标出写死的本机绝对路径、单一厂商锁死格式与分散在 10 类 AI Agent 中的规则文件，让你随时换机或并行使用多款工具都零摩擦。",
         close_h2: "留下真正好用的技能，其余交给隔离区。",
         close_p: "直接下载通过 Apple 公证的 macOS 通用版 DMG，或在 GitHub 审阅全部 Rust 与 TypeScript 源码。",
         foot_rel: "版本下载",
@@ -974,6 +1002,10 @@
     };
 
     let currentLang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+    try {
+      const savedLang = localStorage.getItem("agentsense-lang");
+      if (savedLang === "en" || savedLang === "zh") currentLang = savedLang;
+    } catch (_) {}
     const urlLang = new URLSearchParams(location.search).get("lang");
     if (urlLang === "en" || urlLang === "zh") currentLang = urlLang;
 
@@ -986,6 +1018,9 @@
       if (currentView === "overview") {
         const tone = darkMql.matches ? "dark" : "light";
         img.src = `/assets/screenshot-overview-${tone}${suffix}.png`;
+      } else if (currentView === "backup") {
+        const tone = darkMql.matches ? "dark" : "light";
+        img.src = `/assets/screenshot-backup-${tone}${suffix}.png`;
       } else if (currentView === "bills") {
         img.src = `/assets/screenshot-bills${suffix}.png`;
       } else {
@@ -995,6 +1030,7 @@
 
     function applyLang(lang) {
       currentLang = lang;
+      try { localStorage.setItem("agentsense-lang", lang); } catch (_) {}
       document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const key = el.getAttribute("data-i18n");

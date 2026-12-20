@@ -5,6 +5,33 @@
 
 ---
 
+## [0.3.0] — 2026-12-20
+
+Local redacted backup ZIP export, cross-agent portability checkup, and unified AI Agent terminology across the desktop app, public documentation, and website.
+
+### Added
+- **Backup & Portability chapter (`⌘5`)**: New `BackupView.tsx` + pure-Rust `backup.rs` module for one-click offline backup ZIP export (`~/Downloads/AgentSense-Backup-*.zip`) with a SHA-256 `manifest.json`; original files stay untouched, inline secrets are scrubbed to `<REDACTED_BY_AGENTSENSE>` in archive copies, and `.env`, Keychain credentials, and Quarantine contents are excluded.
+- **Cross-Agent portability checkup**: Frontend SSOT metrics flag plaintext secrets, broken symlinks, unpinned MCP launchers, hardcoded local paths, and private-only skills across 10 local AI Agents, with a summary strip on Overview and live counts in the sidebar.
+- **Pre-scan, scanning, and recovery UX**: BackupView now shows a warm-editorial empty-state card (`Run Checkup` / `开始扫描`) and scanning progress instead of a misleading `100 / 100` score, plus retry actions for scan and export errors.
+- **Bilingual `/privacy/` page and SEO/GEO feeds**: New `site/privacy/index.html` with Shared `EN / 中文` toggle, OpenGraph/Twitter metadata, canonical JSON-LD (`Organization` + `Founder` + `WebPage` + `BreadcrumbList`), and inclusion in `sitemap-core.xml`, `atom.xml`, and `llms.txt`.
+- **Website showcase refresh**: Four-tab screenshot stage (Overview, Token Bills, Backup & Portability, BYOK & Privacy) with light/dark support, and a balanced six-card privacy grid covering redacted backups and anti-lock-in checks.
+- **Demo preview parity**: `?demo=1` fixture now has consistent backup/portability numbers (4 agents, 17 assets, ~150 KB, 1 auto-redacted secret, portability score 78 with 3 high-signal findings) plus optional `?exported=1` preview state.
+
+### Changed
+- Bumped version to `0.3.0` across `Cargo.toml`, `tauri.conf.json`, `package.json`, and `AboutDialog.tsx`; BYOK HTTP User-Agent now tracks `CARGO_PKG_VERSION`.
+- Unified Chinese product terminology to `AI Agent` and replaced `配置分析助手` with `本地多 AI Agent 配置诊断顾问`; zero `助手` strings remain in live app code.
+- Updated app labels and affordances: `导出报告` / `Export Report` footer action, `备份与防绑死 ›` summary CTA, and full hover tooltips on sidebar navigation items.
+- Refreshed `README.md` / `README_zh.md` with Backup & Portability screenshots, the 5-chapter SSOT statement, and local backup offline guarantees; updated spec hygiene in `PRD_v2.md`, `DESIGN_v2.md`, and `.agents/rules/product-vision-and-commands.md`.
+- Improved portability signal quality by excluding trimmable duplicate/upgrade skills already covered by static prescriptions from private-folder lock-in counts.
+
+### Fixed
+- BackupView header and breakdown now derive counts and bytes from the same live backup preview snapshot; exports are disabled while a rescan is running.
+- Backup preview and exported backup state now sync after the initial auto-scan and after quarantine/restore/purge mutations; stale backup errors clear on rescans and chapter navigation.
+- Global `⌘1`–`⌘5` and `⌘R` shortcuts no longer fire while a modal dialog is open.
+- Added privacy and coordination ignore rules for local-only status notes and Wrangler state in `.gitignore`.
+
+---
+
 ## [0.2.2] — 2026-12-06
 
 New **Terracotta Liquid Glass** macOS App Icon & brand identity refresh.

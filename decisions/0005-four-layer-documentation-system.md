@@ -54,5 +54,5 @@ agent/ai/
 - 新贡献者需要理解这套体系的约定
 
 ### 注意事项
-- fs/dashi/ai 三个项目的 CLAUDE.md 均引用此文档体系
+- 多个本地项目（含 `ai`）的旧 CLAUDE.md 曾引用此文档体系（现已由 Antigravity `AGENTS.md` + `docs/STATUS.md` 取代，保留作历史归档）
 - 讨论后自动更新相关文件（不需要人工指定更新哪个）

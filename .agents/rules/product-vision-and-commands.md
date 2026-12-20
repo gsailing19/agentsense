@@ -16,12 +16,14 @@ AgentSense 聚焦 **做减法 + 精准升级 + 零门槛可视化**（MIT 开源
 ## 二、仓库结构地图
 | 路径 | 角色与状态 |
 |---|---|
-| `app/` | Tauri 2 + React 18 + Vite 桌面端工程（v2 Warm Editorial × macOS 原生 UI） |
-| `app/src-tauri/src/` | 纯 Rust 后端（`decisions/0008-rust-native-scan-engine.md`，零 Python 依赖）：声明式注册表、12 规则审计、可逆隔离区、macOS Keychain、BYOK 客户端 |
-| `site/` | `agentsense.net` 官方网站前端工程 |
+| `app/` | Tauri 2 + React 18 + Vite 桌面端工程（v2 Warm Editorial × macOS 原生 UI，v0.3 含 5 章视图） |
+| `app/src/components/BackupView.tsx` | 第 5 章「备份与防绑死」视图：离线脱敏备份包导出与跨工具防绑死体检 |
+| `app/src-tauri/src/` | 纯 Rust 后端（`decisions/0008-rust-native-scan-engine.md`，零 Python 依赖）：声明式注册表、12 规则审计、可逆隔离区、`backup.rs`、macOS Keychain、BYOK 客户端 |
+| `app/src-tauri/src/backup.rs` | 只读备份规划器、明文密钥自动抹除与离线 ZIP 导出（含 SHA-256 `manifest.json`） |
+| `site/` | `agentsense.net` 官方网站与 `/privacy/` 隐私政策页、MCP 空载税榜单、Atom/Sitemaps/`llms.txt` |
 | `contracts/tauri-commands.yaml` | **跨 IPC 类型与 Tauri 命令唯一真相源**（改动必须先改此 YAML 并运行生成器） |
 | `data/curated-upgrades.json` | 官方替代/升级规则表（打包内置 + 可选在线更新） |
-| `scripts/` | `check.sh`、`check_contract.sh`、`generate-from-contract.ts`、`build-app.sh`、`verify-app-bundle.sh`、`sign-and-notarize.sh`、`check-env.sh` |
+| `scripts/` | `check.sh`、`check_contract.sh`、`generate-from-contract.ts`、`build-app.sh`、`verify-app-bundle.sh`、`sign-and-notarize.sh`、`check-env.sh`、`build_mcp_observatory.py`、`sync_site_seo.py` 及对应 Python 单测 |
 | `docs/` & `decisions/` & `DEVLOG.md` | `PRD_v2.md`、`DESIGN_v2.md`（若本地存在 `docs/STATUS.md` 则先阅读）、ADR 0001–0008、顶部追加的里程碑日志 |
 
 ## 三、开发与验证命令（唯一标准口径）

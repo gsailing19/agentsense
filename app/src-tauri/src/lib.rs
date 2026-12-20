@@ -6,6 +6,7 @@ use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuild
 use tauri::{Emitter, Manager};
 
 mod auditor;
+mod backup;
 mod byok;
 mod collectors;
 mod contract_generated;
@@ -21,9 +22,9 @@ use auditor::{parse_curated_catalog, CuratedCatalog};
 use chrono::Utc;
 use collectors::registry::ResolveContext;
 use contract_generated::{
-    ByokConfig, ByokDiagnosisResult, ByokPayloadPreview, ByokTestResult, CheckupProgressEvent,
-    CheckupReport, CuratedRulesInfo, ProxyState, QuarantineRecord, QuarantineRequest,
-    SaveByokConfigRequest,
+    BackupExportResult, BackupPreview, ByokConfig, ByokDiagnosisResult, ByokPayloadPreview,
+    ByokTestResult, CheckupProgressEvent, CheckupReport, CuratedRulesInfo, ProxyState,
+    QuarantineRecord, QuarantineRequest, SaveByokConfigRequest,
 };
 use i18n::Locale;
 use state::{AppState, CancelToken, ScanStatus};
@@ -772,11 +773,18 @@ fn build_app_menu(app: &tauri::AppHandle, locale: Locale) -> tauri::Result<tauri
     )
     .accelerator("Cmd+4")
     .build(app)?;
+    let view_backup = MenuItemBuilder::with_id(
+        "view_backup",
+        if zh { "备份与防绑死" } else { "Backup & Portability" },
+    )
+    .accelerator("Cmd+5")
+    .build(app)?;
     let view_menu = SubmenuBuilder::new(app, if zh { "视图" } else { "View" })
         .item(&view_report)
         .item(&view_bills)
         .item(&view_upgrades)
         .item(&view_quarantine)
+        .item(&view_backup)
         .separator()
         .item(&checkup_item)
         .build()?;
@@ -843,6 +851,22 @@ fn apply_native_menus(app: &tauri::AppHandle, locale: Locale) -> tauri::Result<(
 #[tauri::command]
 async fn get_proxy_state() -> Result<ProxyState, String> {
     Ok(crate::proxy::detect_proxy())
+}
+
+#[tauri::command]
+async fn preview_local_backup(app: tauri::AppHandle) -> Result<BackupPreview, String> {
+    let data_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    tokio::task::spawn_blocking(move || backup::preview_for_app_data(&data_dir))
+        .await
+        .map_err(|e| format!("生成备份预览任务异常: {}", e))?
+}
+
+#[tauri::command]
+async fn export_local_backup(app: tauri::AppHandle) -> Result<BackupExportResult, String> {
+    let data_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    tokio::task::spawn_blocking(move || backup::export_for_app_data(&data_dir))
+        .await
+        .map_err(|e| format!("导出备份包任务异常: {}", e))?
 }
 
 pub fn run() {
@@ -941,6 +965,7 @@ pub fn run() {
                     "view_bills" => emit_str("menu:switch-view", "bills"),
                     "view_upgrades" => emit_str("menu:switch-view", "upgrades"),
                     "view_quarantine" => emit_str("menu:switch-view", "quarantine"),
+                    "view_backup" => emit_str("menu:switch-view", "backup"),
                     _ => {}
                 }
             });
@@ -968,6 +993,8 @@ pub fn run() {
             set_app_config,
             sync_native_menu,
             get_proxy_state,
+            preview_local_backup,
+            export_local_backup,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

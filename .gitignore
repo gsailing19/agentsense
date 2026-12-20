@@ -36,6 +36,10 @@ SUMMARY.md
 审计/
 讨论/
 
+# Private local strategy & coordination notes (never publish)
+docs/STATUS.md
+.wrangler/
+
 # Local IDE / agent overrides & scratch logs (never commit)
 .claude/
 .agents/local/
